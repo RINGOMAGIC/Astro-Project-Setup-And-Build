@@ -5,7 +5,7 @@
  * - Windows の Compress-Archive を使わず、Node.js 標準の fs / zlib のみで標準ZIPフォーマットを生成
  * - ZIP内の全エントリパスを `/`（フォワードスラッシュ）に統一
  * - UTF-8 ファイル名フラグ (Bit 11: 0x0800) を付与し、日本語画像ファイル名の文字化けを防止
- * - `dist/` の中身をルート階層としてプロジェクト直下の `deploy-release.zip` に出力（`.htaccess` 等のドットファイルも完全収録）
+ * - フル版 `deploy-release.zip`（wp-content/ 含む）と、軽量版 `deploy-code.zip`（wp-content/ 除外）の2種類を出力
  * - 生成後に ZIP のセントラルディレクトリを解析し、必須ファイル・パス区切りを検証して結果を表示
  */
 
@@ -18,7 +18,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
-const OUTPUT_ZIP = path.join(ROOT_DIR, 'deploy-release.zip');
+const OUTPUT_FULL_ZIP = path.join(ROOT_DIR, 'deploy-release.zip');
+const OUTPUT_CODE_ZIP = path.join(ROOT_DIR, 'deploy-code.zip');
 
 // CRC32 計算テーブル
 const CRC_TABLE = new Uint32Array(256);
@@ -208,21 +209,27 @@ function main() {
     process.exit(1);
   }
 
-  const files = collectFiles(DIST_DIR).sort((a, b) => a.entryName.localeCompare(b.entryName));
-  const zipBytes = createZipArchive(files, OUTPUT_ZIP);
+  const allFiles = collectFiles(DIST_DIR).sort((a, b) => a.entryName.localeCompare(b.entryName));
+  const codeOnlyFiles = allFiles.filter((f) => !f.entryName.startsWith('wp-content/'));
+
+  const fullZipBytes = createZipArchive(allFiles, OUTPUT_FULL_ZIP);
+  const codeZipBytes = createZipArchive(codeOnlyFiles, OUTPUT_CODE_ZIP);
 
   console.log(`\n============================================================`);
-  console.log(`[package-release] 生成完了: ${OUTPUT_ZIP}`);
-  console.log(`[package-release] ファイルサイズ: ${(zipBytes / 1024).toFixed(1)} KB (${zipBytes.toLocaleString()} bytes)`);
+  console.log(`[1] フル版 (バックアップ用): ${OUTPUT_FULL_ZIP}`);
+  console.log(`    サイズ: ${(fullZipBytes / 1024).toFixed(1)} KB (${fullZipBytes.toLocaleString()} bytes) / 収録: ${allFiles.length} 件`);
+  console.log(`[2] 軽量版 (wp-content/除外): ${OUTPUT_CODE_ZIP}`);
+  console.log(`    サイズ: ${(codeZipBytes / 1024).toFixed(1)} KB (${codeZipBytes.toLocaleString()} bytes) / 収録: ${codeOnlyFiles.length} 件`);
   console.log(`============================================================\n`);
 
-  // ZIP 検証
-  const entries = verifyZipEntries(OUTPUT_ZIP);
-  const entryNames = entries.map((e) => e.name);
-  const entrySet = new Set(entryNames);
+  // 軽量版 (deploy-code.zip) とフル版 (deploy-release.zip) の検証
+  const codeEntries = verifyZipEntries(OUTPUT_CODE_ZIP);
+  const codeEntryNames = codeEntries.map((e) => e.name);
+  const codeEntrySet = new Set(codeEntryNames);
 
-  const backslashEntries = entryNames.filter((n) => n.includes('\\'));
-  const distPrefixedEntries = entryNames.filter((n) => n.startsWith('dist/') || n.startsWith('/'));
+  const backslashEntries = codeEntryNames.filter((n) => n.includes('\\'));
+  const distPrefixedEntries = codeEntryNames.filter((n) => n.startsWith('dist/') || n.startsWith('/'));
+  const wpContentLeaked = codeEntryNames.filter((n) => n.startsWith('wp-content/'));
 
   const requiredExactFiles = [
     '.htaccess',
@@ -240,37 +247,29 @@ function main() {
     'sim/ai_payment_simulator.html',
   ];
 
-  const missingFiles = requiredExactFiles.filter((req) => !entrySet.has(req));
-  const archivesEntries = entryNames.filter((n) => n.startsWith('archives/'));
-  const categoryEntries = entryNames.filter((n) => n.startsWith('category/'));
-  const simEntries = entryNames.filter((n) => n.startsWith('sim/'));
-  const uploadsEntries = entryNames.filter((n) => n.startsWith('wp-content/uploads/'));
+  const missingFiles = requiredExactFiles.filter((req) => !codeEntrySet.has(req));
 
-  console.log(`[検証結果サマリー]`);
-  console.log(`- 総エントリ数                : ${entries.length} 件`);
-  console.log(`- バックスラッシュ(\\)混入数   : ${backslashEntries.length} 件 (0件であること)`);
-  console.log(`- 先頭 dist/ 混入数           : ${distPrefixedEntries.length} 件 (0件であること)`);
-  console.log(`- 直下必須ファイル欠損数      : ${missingFiles.length} 件 (0件であること)`);
-  console.log(`- archives/ 配下HTML数        : ${archivesEntries.length} 件`);
-  console.log(`- category/ 配下HTML数        : ${categoryEntries.length} 件`);
-  console.log(`- sim/ 配下HTML数             : ${simEntries.length} 件`);
-  console.log(`- wp-content/uploads/ 画像数  : ${uploadsEntries.length} 件\n`);
-
-  console.log(`[主要収録エントリ一覧]`);
-  for (const e of entries) {
-    if (!e.name.startsWith('wp-content/uploads/')) {
-      console.log(`  ✔ ${e.name} (${e.uncompressedSize.toLocaleString()} bytes)`);
-    }
+  console.log(`[deploy-code.zip 収録エントリ一覧 (${codeEntries.length} 件)]`);
+  for (const e of codeEntries) {
+    console.log(`  ✔ ${e.name} (圧縮後 ${e.compressedSize.toLocaleString()} B / 元 ${e.uncompressedSize.toLocaleString()} B)`);
   }
-  console.log(`  ✔ wp-content/uploads/... (全 ${uploadsEntries.length} ファイル収録済み)`);
 
-  if (backslashEntries.length > 0 || distPrefixedEntries.length > 0 || missingFiles.length > 0) {
-    console.error(`[package-release] 検証エラー:`, { backslashEntries, distPrefixedEntries, missingFiles });
+  if (
+    backslashEntries.length > 0 ||
+    distPrefixedEntries.length > 0 ||
+    wpContentLeaked.length > 0 ||
+    missingFiles.length > 0
+  ) {
+    console.error(`[package-release] 検証エラー:`, {
+      backslashEntries,
+      distPrefixedEntries,
+      wpContentLeaked,
+      missingFiles,
+    });
     process.exit(1);
   }
 
-  console.log(`\n[package-release] すべての検証項目をクリアしました。本番サーバーの公開ディレクトリ直下にそのまま展開可能です。`);
+  console.log(`\n[package-release] 検証完了: deploy-code.zip (${(codeZipBytes / 1024).toFixed(1)} KB) および deploy-release.zip が正常に出力されました。`);
 }
 
 main();
-

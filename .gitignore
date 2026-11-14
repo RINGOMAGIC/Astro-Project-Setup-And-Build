@@ -4,6 +4,7 @@ dist/
 .env
 wordpress-export.xml
 deploy-release.zip
+deploy-code.zip
 scripts/*.json
 audit-result.json
 link-scan.json
