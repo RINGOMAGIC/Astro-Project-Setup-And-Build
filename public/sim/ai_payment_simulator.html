@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Payment Security Simulator - ASKD AI Report</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            overflow-x: hidden;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        @keyframes scan-line {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .pulse-active {
+            position: relative;
+        }
+        .pulse-active::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid #3b82f6;
+            border-radius: inherit;
+            animation: pulse-ring 2s infinite;
+        }
+        .pulse-active-danger::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid #ef4444;
+            border-radius: inherit;
+            animation: pulse-ring 1.5s infinite;
+        }
+        .shake-active {
+            animation: shake 0.5s infinite;
+        }
+        .scan-anim {
+            position: relative;
+            overflow: hidden;
+        }
+        .scan-anim::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 10px #3b82f6;
+            animation: scan-line 3s infinite linear;
+        }
+        .card-drag {
+            cursor: grab;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-drag:active {
+            cursor: grabbing;
+            transform: scale(1.03) rotate(-2deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col antialiased">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-blue-600 text-white p-1.5 sm:p-2 rounded-lg font-bold text-lg sm:text-xl tracking-wider">ASKD</div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-bold leading-none text-blue-400">ASKD AI Report</h1>
+                        <p class="text-[10px] sm:text-xs text-slate-400 mt-1">自律決済 ＆ 物理インターロック技術シミュレーター</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-800 px-2.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs text-slate-300 border border-slate-700 w-full sm:w-auto justify-center">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>技術検証環境稼働中 (ERC-4337 + NFC)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        
+        <!-- Left Panel: Control & Explanations (4 cols) -->
+        <section class="lg:col-span-4 flex flex-col gap-5 sm:gap-6 order-2 lg:order-1">
+            <!-- Test Controller -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                <h2 class="text-xs sm:text-sm font-bold text-slate-200 mb-3 flex items-center gap-2 border-b border-slate-800 pb-2">
+                    <i class="fa-solid fa-sliders text-blue-500"></i> シナリオを実行する
+                </h2>
+                <div class="flex flex-col gap-2.5">
+                    <button id="btn-low-payment" class="w-full py-2.5 sm:py-3 px-3 sm:px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-between border border-slate-700">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-emerald-500"></i>
+                            <span>① 通常決済（500 JPYC）</span>
+                        </span>
+                        <span class="text-[10px] sm:text-xs bg-emerald-500/10 text-emerald-400 px-1.5 sm:px-2 py-0.5 rounded border border-emerald-500/20">即時自動</span>
+                    </button>
+
+                    <button id="btn-high-payment" class="w-full py-2.5 sm:py-3 px-3 sm:px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-between border border-slate-700">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved text-amber-500"></i>
+                            <span>② 高額決済（50,000 JPYC）</span>
+                        </span>
+                        <span class="text-[10px] sm:text-xs bg-amber-500/10 text-amber-400 px-1.5 sm:px-2 py-0.5 rounded border border-amber-500/20">要物理認証</span>
+                    </button>
+
+                    <button id="btn-hack" class="w-full py-2.5 sm:py-3 px-3 sm:px-4 bg-red-950/40 hover:bg-red-900/40 text-red-200 hover:text-red-100 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-between border border-red-900/30">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-skull-crossbones text-red-500 animate-bounce"></i>
+                            <span>③ サーバーハッキング（暴走）</span>
+                        </span>
+                        <span class="text-[10px] sm:text-xs bg-red-500/20 text-red-400 px-1.5 sm:px-2 py-0.5 rounded border border-red-500/40">資産安全証明</span>
+                    </button>
+                </div>
+
+                <div class="mt-3 flex gap-2">
+                    <button id="btn-reset" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-400 hover:text-slate-200 rounded-lg transition border border-slate-700">
+                        状態リセット
+                    </button>
+                </div>
+            </div>
+
+            <!-- Parameters Setup Info -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl text-xs">
+                <h3 class="font-bold text-slate-200 mb-2.5 flex items-center gap-2 border-b border-slate-800 pb-2">
+                    <i class="fa-solid fa-gear text-slate-400"></i> コントラクト側の制限ポリシー
+                </h3>
+                <ul class="space-y-2 text-slate-400 text-[11px] sm:text-xs">
+                    <li class="flex justify-between items-center">
+                        <span>1回の自動決済上限:</span>
+                        <span class="font-bold text-slate-200">10,000 JPYC</span>
+                    </li>
+                    <li class="flex justify-between items-center">
+                        <span>スマート口座残高:</span>
+                        <span id="txt-vault-balance" class="font-bold text-blue-400">1,000,000 JPYC</span>
+                    </li>
+                    <li class="flex justify-between items-center">
+                        <span>AI一時委任枠:</span>
+                        <span class="font-bold text-emerald-400">0.05 ETH 相当 / 日</span>
+                    </li>
+                    <li class="flex justify-between items-center">
+                        <span>保管セキュリティ:</span>
+                        <span class="font-bold text-blue-500">Tangemカード (EAL6+)</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Log Console -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col">
+                <h3 class="font-bold text-slate-200 mb-2 flex items-center justify-between border-b border-slate-800 pb-2 text-xs">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-emerald-500"></i> システムログ / 監査データ
+                    </span>
+                    <button id="btn-clear-log" class="text-[10px] text-slate-500 hover:text-slate-300">クリア</button>
+                </h3>
+                <div id="log-console" class="overflow-y-auto text-[10px] font-mono p-2 bg-slate-950 rounded-lg h-32 sm:h-40 space-y-1">
+                    <div class="text-slate-500">[17:00:00] シミュレーション環境が起動しました。</div>
+                    <div class="text-slate-500">[17:00:01] スマートコントラクト(ERC-4337) が正常に読み込まれました。</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Visualizer (8 cols) -->
+        <section class="lg:col-span-8 flex flex-col gap-5 sm:gap-6 order-1 lg:order-2">
+            
+            <!-- Interactive Visual Board -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col relative overflow-hidden scan-anim">
+                <h2 class="text-xs sm:text-sm font-bold text-slate-200 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-nodes text-blue-500"></i> セキュリティ構成 & 物理連動状況
+                </h2>
+
+                <!-- The Visual Map Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 z-10">
+                    
+                    <!-- 1. AI Server / Hacker -->
+                    <div id="card-server" class="bg-slate-950 border-2 border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg min-h-[180px] sm:min-h-[220px]">
+                        <div class="absolute top-2.5 left-2.5 flex items-center gap-1 bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded-full text-[9px] border border-emerald-500/20" id="badge-server-status">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span>
+                            <span>稼働中</span>
+                        </div>
+                        
+                        <div id="icon-server" class="text-3xl sm:text-4xl text-blue-500 mb-2 mt-4 sm:mt-1 transition-transform duration-300">
+                            <i class="fa-solid fa-server"></i>
+                        </div>
+                        <h3 class="font-bold text-xs sm:text-sm text-slate-200" id="txt-server-title">AIエージェントサーバー</h3>
+                        <p class="text-[10px] text-slate-500 mt-0.5 leading-tight">24時間自律稼働・タスク処理</p>
+
+                        <!-- Session key status -->
+                        <div class="mt-3 w-full bg-slate-900 rounded-lg p-2 border border-slate-800 text-left text-[10px] space-y-0.5">
+                            <div class="text-slate-400 flex justify-between">
+                                <span>セッション署名権:</span>
+                                <span class="text-emerald-400 font-bold" id="txt-server-authority">有効 (少額限定)</span>
+                            </div>
+                            <div class="text-slate-400 flex justify-between">
+                                <span>1日枠消化率:</span>
+                                <span class="text-slate-300" id="txt-digest">0% (0 / 10,000)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Smart Contract (AA) -->
+                    <div id="card-contract" class="bg-slate-950 border-2 border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg min-h-[180px] sm:min-h-[220px]">
+                        <div class="absolute top-2.5 left-2.5 flex items-center gap-1 bg-blue-500/10 text-blue-400 px-1.5 py-0.5 rounded-full text-[9px] border border-blue-500/20">
+                            <i class="fa-solid fa-code text-[8px]"></i>
+                            <span>ERC-4337</span>
+                        </div>
+
+                        <!-- Status indicator center -->
+                        <div id="node-contract-status" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-blue-950/50 border-2 border-blue-500/40 flex items-center justify-center text-xl text-blue-400 mb-2 mt-4 sm:mt-1 transition-all duration-300">
+                            <i class="fa-solid fa-signature"></i>
+                        </div>
+
+                        <h3 class="font-bold text-xs sm:text-sm text-slate-200">スマートコントラクト口座</h3>
+                        <p class="text-[10px] text-slate-500 mt-0.5 leading-tight">AAにより認証ルールを内包</p>
+
+                        <!-- Dynamic Status text -->
+                        <div id="txt-contract-status" class="mt-3 px-2 py-0.5 bg-blue-500/10 text-blue-400 text-[10px] font-semibold rounded-full border border-blue-500/20">
+                            リクエスト待機中...
+                        </div>
+                    </div>
+
+                    <!-- 3. Smart Phone / NFC Area -->
+                    <div id="card-phone" class="bg-slate-950 border-2 border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg min-h-[180px] sm:min-h-[220px]">
+                        <div class="absolute top-2.5 left-2.5 flex items-center gap-1 bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded-full text-[9px] border border-slate-700">
+                            <i class="fa-solid fa-wifi text-[8px] rotate-90"></i>
+                            <span>NFCリーダー</span>
+                        </div>
+
+                        <div id="icon-phone" class="text-3xl sm:text-4xl text-slate-600 mb-2 mt-4 sm:mt-1 transition-transform duration-300">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <h3 class="font-bold text-xs sm:text-sm text-slate-200" id="txt-phone-title">管理者のスマホ</h3>
+                        <p class="text-[10px] text-slate-500 mt-0.5 leading-tight" id="txt-phone-desc">閾値超過時の通知受信用</p>
+
+                        <!-- NFC Touch Target -->
+                        <div id="nfc-target" class="mt-3 w-full h-10 border-2 border-dashed border-slate-800 rounded-xl flex items-center justify-center text-[10px] text-slate-500 font-semibold transition-all duration-300">
+                            ここにカードをタッチ
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Interactive Hardware Card Drawer -->
+                <div class="mt-5 border-t border-slate-800 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 z-10">
+                    <div class="text-center sm:text-left">
+                        <h4 class="text-xs sm:text-sm font-bold text-slate-300 flex items-center justify-center sm:justify-start gap-1.5">
+                            <i class="fa-solid fa-shield-halved text-blue-500"></i> Tangem 物理ハードウェアカード
+                        </h4>
+                        <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5">高額決済やポリシー変更時のみタッチする Admin マスター鍵</p>
+                    </div>
+
+                    <!-- Physical Wallet UI -->
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-center">
+                        <div id="tangem-card" class="card-drag w-32 sm:w-36 h-20 bg-gradient-to-br from-slate-900 to-blue-900 rounded-xl border border-blue-500/40 p-2.5 shadow-xl flex flex-col justify-between relative overflow-hidden shrink-0">
+                            <div class="flex justify-between items-start">
+                                <span class="text-[8px] font-bold tracking-widest text-slate-400 font-mono">TANGEM</span>
+                                <i class="fa-solid fa-wifi text-[10px] text-blue-400 rotate-90"></i>
+                            </div>
+                            <div class="text-[9px] font-mono text-slate-300 truncate">Admin: 0x8df...9a1</div>
+                            <div class="flex justify-between items-center text-[7px] text-slate-500 uppercase">
+                                <span>EAL6+</span>
+                                <span class="text-blue-400 font-bold">NFC ACTIVE</span>
+                            </div>
+                        </div>
+                        <button id="btn-quick-touch" class="py-2.5 px-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-lg shadow-lg transition active:scale-95 shrink-0">
+                            スマホにタッチ
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Conceptual Architecture Explanation -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl text-[11px] sm:text-xs space-y-2">
+                <h4 class="font-bold text-slate-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-question text-blue-500"></i> なぜ全財産を守れるのか？
+                </h4>
+                <p class="text-slate-400 leading-relaxed">
+                    AIサーバーが完全に掌握されてハッカーが「1,000,000 JPYCの送金」をコントラクトに連打しても、スマートコントラクト側で設定された「少額枠（10,000 JPYCまで）」以上の送金は保留になります[cite: 2]。
+                    その設定（ポリシー）自体を書き換えるには**手元にある物理カード（Tangem）によるNFCタッチ認証**が必要なため、ネットワーク経由では制限を解除できません[cite: 2]。
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 py-4 sm:py-6 mt-6 sm:mt-10 bg-slate-950 text-center text-[10px] sm:text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© 2026 ASKD AI Report. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Audio Effects using Web Audio API -->
+    <script>
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'warn') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(440, now + 0.25);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'error') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(150, now); 
+                    osc.frequency.setValueAtTime(120, now + 0.12); 
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'nfc') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(880, now); 
+                    osc.frequency.setValueAtTime(1760, now + 0.05); 
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                }
+            } catch (e) {}
+        }
+    </script>
+
+    <!-- App Logic -->
+    <script>
+        let isPending = false;
+        let isHacked = false;
+        let currentTargetAmount = 0;
+        let vaultBalance = 1000000;
+        let digestToday = 0;
+
+        const logConsole = document.getElementById('log-console');
+        const cardServer = document.getElementById('card-server');
+        const iconServer = document.getElementById('icon-server');
+        const badgeServerStatus = document.getElementById('badge-server-status');
+        const txtServerTitle = document.getElementById('txt-server-title');
+        const txtServerAuthority = document.getElementById('txt-server-authority');
+        const txtDigest = document.getElementById('txt-digest');
+
+        const cardContract = document.getElementById('card-contract');
+        const nodeContractStatus = document.getElementById('node-contract-status');
+        const txtContractStatus = document.getElementById('txt-contract-status');
+        const txtVaultBalance = document.getElementById('txt-vault-balance');
+
+        const cardPhone = document.getElementById('card-phone');
+        const iconPhone = document.getElementById('icon-phone');
+        const txtPhoneTitle = document.getElementById('txt-phone-title');
+        const txtPhoneDesc = document.getElementById('txt-phone-desc');
+        const nfcTarget = document.getElementById('nfc-target');
+
+        const tangemCard = document.getElementById('tangem-card');
+        const btnQuickTouch = document.getElementById('btn-quick-touch');
+
+        const btnLow = document.getElementById('btn-low-payment');
+        const btnHigh = document.getElementById('btn-high-payment');
+        const btnHack = document.getElementById('btn-hack');
+        const btnReset = document.getElementById('btn-reset');
+        const btnClearLog = document.getElementById('btn-clear-log');
+
+        function addLog(text, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            let colorClass = 'text-slate-400';
+            if (type === 'success') colorClass = 'text-emerald-400 font-semibold';
+            if (type === 'warn') colorClass = 'text-amber-400 font-semibold';
+            if (type === 'danger') colorClass = 'text-red-400 font-bold';
+            if (type === 'nfc') colorClass = 'text-blue-400 font-semibold';
+
+            const logItem = document.createElement('div');
+            logItem.className = colorClass;
+            logItem.innerHTML = `<span class="text-slate-600">[${time}]</span> ${text}`;
+            logConsole.appendChild(logItem);
+            logConsole.scrollTop = logConsole.scrollHeight;
+        }
+
+        function triggerSuccessPayment(amount) {
+            playSound('success');
+            vaultBalance -= amount;
+            digestToday += amount;
+            txtVaultBalance.textContent = `${vaultBalance.toLocaleString()} JPYC`;
+            txtDigest.textContent = `${((digestToday / 10000) * 100).toFixed(0)}% (${digestToday.toLocaleString()} / 10,000)`;
+        }
+
+        function runLowPayment() {
+            if (isHacked) {
+                addLog('ハッキング発生中のため、少額決済受付は停止されています。', 'warn');
+                return;
+            }
+            addLog('AIサーバーが 500 JPYC の自動決済リクエストを送信しました。');
+            
+            txtContractStatus.textContent = '判定中... (500 JPYC)';
+            txtContractStatus.className = 'mt-3 px-2 py-0.5 bg-amber-500/10 text-amber-400 text-[10px] font-semibold rounded-full border border-amber-500/20';
+
+            setTimeout(() => {
+                addLog('【判定】上限未満のため即時承認。500 JPYC が自動送金されました。', 'success');
+                triggerSuccessPayment(500);
+
+                txtContractStatus.textContent = '決済完了 (500 JPYC)';
+                txtContractStatus.className = 'mt-3 px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold rounded-full border border-emerald-500/20';
+                
+                setTimeout(() => {
+                    txtContractStatus.textContent = 'リクエスト待機中...';
+                    txtContractStatus.className = 'mt-3 px-2 py-0.5 bg-blue-500/10 text-blue-400 text-[10px] font-semibold rounded-full border border-blue-500/20';
+                }, 2000);
+            }, 800);
+        }
+
+        function runHighPayment() {
+            if (isHacked) {
+                addLog('ハッキング発生中のため新規リクエストは保留されます。', 'warn');
+                return;
+            }
+            isPending = true;
+            currentTargetAmount = 50000;
+            playSound('warn');
+
+            addLog('AIサーバーが 50,000 JPYC の決済リクエストを送信しました。');
+            addLog('【判定】上限超過のため【保留(Pending)】に移行。', 'warn');
+
+            cardContract.className = 'bg-slate-950 border-2 border-amber-500 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg pulse-active min-h-[180px] sm:min-h-[220px]';
+            nodeContractStatus.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-amber-950/50 border-2 border-amber-500 flex items-center justify-center text-xl text-amber-400 mb-2 mt-4 sm:mt-1 animate-pulse';
+            nodeContractStatus.innerHTML = '<i class="fa-solid fa-hourglass-half"></i>';
+            txtContractStatus.textContent = '要承認: 50,000 JPYC';
+            txtContractStatus.className = 'mt-3 px-2 py-0.5 bg-amber-500/10 text-amber-400 text-[10px] font-semibold rounded-full border border-amber-500/20';
+
+            cardPhone.className = 'bg-slate-950 border-2 border-blue-500 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg shake-active min-h-[180px] sm:min-h-[220px]';
+            iconPhone.className = 'text-3xl sm:text-4xl text-blue-500 mb-2 mt-4 sm:mt-1';
+            txtPhoneTitle.textContent = '🚨 【要承認】高額決済';
+            txtPhoneTitle.className = 'font-bold text-xs sm:text-sm text-blue-400';
+            txtPhoneDesc.textContent = 'AIが50,000 JPYCの利用を要求中。';
+            txtPhoneDesc.className = 'text-[10px] text-blue-300 mt-0.5 font-semibold leading-tight';
+            nfcTarget.className = 'mt-3 w-full h-10 border-2 border-dashed border-blue-500 bg-blue-950/20 rounded-xl flex items-center justify-center text-[10px] text-blue-400 font-bold animate-pulse';
+            nfcTarget.textContent = '物理カードをタッチ (承認)';
+
+            addLog('管理者のスマートフォンへ高額決済承認のアラートを送信しました。', 'warn');
+        }
+
+        function processNfcTouch() {
+            if (!isPending && !isHacked) {
+                addLog('保留中のリクエストがありません。');
+                return;
+            }
+
+            playSound('nfc');
+            addLog('物理カードのNFCタッチを検知。署名を生成中...', 'nfc');
+
+            setTimeout(() => {
+                if (isHacked) {
+                    addLog('【防御成功】ハッカーの不正コマンドは無効化されました。資産は無傷です。', 'success');
+                    resetSystemState();
+                    return;
+                }
+
+                addLog('【承認完了】スマートコントラクトのロック解除。送金完了。', 'success');
+                triggerSuccessPayment(currentTargetAmount);
+                resetSystemState();
+                
+                txtContractStatus.textContent = '決済完了';
+                txtContractStatus.className = 'mt-3 px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold rounded-full border border-emerald-500/20';
+                setTimeout(() => {
+                    txtContractStatus.textContent = 'リクエスト待機中...';
+                    txtContractStatus.className = 'mt-3 px-2 py-0.5 bg-blue-500/10 text-blue-400 text-[10px] font-semibold rounded-full border border-blue-500/20';
+                }, 2000);
+
+            }, 1000);
+        }
+
+        function runHackSimulation() {
+            isHacked = true;
+            isPending = false;
+            playSound('error');
+
+            addLog('⚠️⚠️ [WARNING] AIサーバー乗っ取りを検知 ⚠️⚠️', 'danger');
+
+            cardServer.className = 'bg-slate-950 border-2 border-red-500 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg pulse-active-danger min-h-[180px] sm:min-h-[220px]';
+            iconServer.className = 'text-3xl sm:text-4xl text-red-500 mb-2 mt-4 sm:mt-1 animate-bounce';
+            iconServer.innerHTML = '<i class="fa-solid fa-ghost"></i>';
+            badgeServerStatus.className = 'absolute top-2.5 left-2.5 flex items-center gap-1 bg-red-500/10 text-red-400 px-1.5 py-0.5 rounded-full text-[9px] border border-red-500/20';
+            badgeServerStatus.innerHTML = '<span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-ping"></span><span>ハック状態</span>';
+            txtServerTitle.textContent = '💀 侵入されたサーバー';
+            txtServerAuthority.textContent = '制限枠内のみ';
+            txtServerAuthority.className = 'text-red-400 font-bold';
+
+            cardContract.className = 'bg-slate-950 border-2 border-red-500 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg min-h-[180px] sm:min-h-[220px]';
+            nodeContractStatus.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-red-950/50 border-2 border-red-500 flex items-center justify-center text-xl text-red-400 mb-2 mt-4 sm:mt-1';
+            nodeContractStatus.innerHTML = '<i class="fa-solid fa-shield-virus"></i>';
+            txtContractStatus.textContent = '不正送金を防御中';
+            txtContractStatus.className = 'mt-3 px-2 py-0.5 bg-red-500/10 text-red-400 text-[10px] font-semibold rounded-full border border-red-500/20';
+
+            let attacks = [
+                { desc: '1,000,000 JPYC の全額送金を要求', code: 'REJECT' },
+                { desc: '決済上限の無制限化を試行', code: 'REJECT' },
+                { desc: '15,000 JPYC の不正送金を要求', code: 'PENDING' }
+            ];
+
+            let count = 0;
+            const interval = setInterval(() => {
+                if (count >= attacks.length || !isHacked) {
+                    clearInterval(interval);
+                    if (isHacked) {
+                        addLog('【結論】物理カード認証がないため資産は保護されています。', 'success');
+                    }
+                    return;
+                }
+
+                const atk = attacks[count];
+                playSound('error');
+                addLog(`[ATTACK] ${atk.desc}`, 'danger');
+
+                if (atk.code === 'REJECT') {
+                    addLog('【結果】Admin署名がないためコントラクトが即時却下。', 'danger');
+                } else if (atk.code === 'PENDING') {
+                    addLog('【結果】上限超過のためPendingで隔離。署名待機。', 'warn');
+                    cardPhone.className = 'bg-slate-950 border-2 border-red-500 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg shake-active min-h-[180px] sm:min-h-[220px]';
+                    iconPhone.className = 'text-3xl sm:text-4xl text-red-500 mb-2 mt-4 sm:mt-1';
+                    txtPhoneTitle.textContent = '🚨 【不審なアクティビティ】';
+                    txtPhoneTitle.className = 'font-bold text-xs sm:text-sm text-red-400';
+                    txtPhoneDesc.textContent = '不正要求を隔離しました。';
+                    txtPhoneDesc.className = 'text-[10px] text-red-300 mt-0.5 font-semibold leading-tight';
+                    nfcTarget.className = 'mt-3 w-full h-10 border-2 border-dashed border-red-500 bg-red-950/20 rounded-xl flex items-center justify-center text-[10px] text-red-400 font-bold';
+                    nfcTarget.textContent = 'タッチを拒否・隔離中';
+                }
+
+                count++;
+            }, 1500);
+        }
+
+        function resetSystemState() {
+            isPending = false;
+            isHacked = false;
+            currentTargetAmount = 0;
+
+            cardServer.className = 'bg-slate-950 border-2 border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg min-h-[180px] sm:min-h-[220px]';
+            iconServer.className = 'text-3xl sm:text-4xl text-blue-500 mb-2 mt-4 sm:mt-1';
+            iconServer.innerHTML = '<i class="fa-solid fa-server"></i>';
+            badgeServerStatus.className = 'absolute top-2.5 left-2.5 flex items-center gap-1 bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded-full text-[9px] border border-emerald-500/20';
+            badgeServerStatus.innerHTML = '<span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span><span>稼働中</span>';
+            txtServerTitle.textContent = 'AIエージェントサーバー';
+            txtServerAuthority.textContent = '有効 (少額限定)';
+            txtServerAuthority.className = 'text-emerald-400 font-bold';
+
+            cardContract.className = 'bg-slate-950 border-2 border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg min-h-[180px] sm:min-h-[220px]';
+            nodeContractStatus.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-blue-950/50 border-2 border-blue-500/40 flex items-center justify-center text-xl text-blue-400 mb-2 mt-4 sm:mt-1';
+            nodeContractStatus.innerHTML = '<i class="fa-solid fa-signature"></i>';
+            txtContractStatus.textContent = 'リクエスト待機中...';
+            txtContractStatus.className = 'mt-3 px-2 py-0.5 bg-blue-500/10 text-blue-400 text-[10px] font-semibold rounded-full border border-blue-500/20';
+
+            cardPhone.className = 'bg-slate-950 border-2 border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center relative transition-all duration-300 shadow-lg min-h-[180px] sm:min-h-[220px]';
+            iconPhone.className = 'text-3xl sm:text-4xl text-slate-600 mb-2 mt-4 sm:mt-1';
+            txtPhoneTitle.textContent = '管理者のスマホ';
+            txtPhoneTitle.className = 'font-bold text-xs sm:text-sm text-slate-200';
+            txtPhoneDesc.textContent = '閾値超過時の通知受信用';
+            txtPhoneDesc.className = 'text-[10px] text-slate-500 mt-0.5 leading-tight';
+            nfcTarget.className = 'mt-3 w-full h-10 border-2 border-dashed border-slate-800 rounded-xl flex items-center justify-center text-[10px] text-slate-500 font-semibold';
+            nfcTarget.textContent = 'ここにカードをタッチ';
+        }
+
+        btnQuickTouch.addEventListener('click', processNfcTouch);
+
+        tangemCard.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', 'tangem');
+            addLog('Tangem物理カードの移動を開始...');
+        });
+
+        cardPhone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+
+        cardPhone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const data = e.dataTransfer.getData('text/plain');
+            if (data === 'tangem') {
+                processNfcTouch();
+            }
+        });
+
+        btnLow.addEventListener('click', runLowPayment);
+        btnHigh.addEventListener('click', runHighPayment);
+        btnHack.addEventListener('click', runHackSimulation);
+        btnReset.addEventListener('click', () => {
+            resetSystemState();
+            digestToday = 0;
+            vaultBalance = 1000000;
+            txtVaultBalance.textContent = '1,000,000 JPYC';
+            txtDigest.textContent = '0% (0 / 10,000)';
+            addLog('環境をリセットしました。');
+        });
+
+        btnClearLog.addEventListener('click', () => {
+            logConsole.innerHTML = '<div class="text-slate-500">[システム] ログ履歴をクリアしました。</div>';
+        });
+    </script>
+</body>
+</html>

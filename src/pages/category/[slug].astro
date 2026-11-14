@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../../content.config';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+  const categorySlugs = Object.keys(CATEGORIES) as Array<keyof typeof CATEGORIES>;
+
+  return categorySlugs.map((slug) => {
+    const filteredPosts = allPosts
+      .filter((post) => post.data.category === slug)
+      .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+    return {
+      params: { slug },
+      props: {
+        slug,
+        categoryLabel: CATEGORIES[slug],
+        posts: filteredPosts,
+      },
+    };
+  });
+}
+
+const { categoryLabel, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`カテゴリー：${categoryLabel}`}
+  description={`ASKD AI Reportの「${categoryLabel}」に関する検証レポート・実践記事一覧です。`}
+>
+  <section class="page-article">
+    <header class="page-header">
+      <span class="hero-eyebrow">Category Archive</span>
+      <h1>{categoryLabel}</h1>
+      <p>全 {posts.length} 件の記事</p>
+    </header>
+
+    {posts.length > 0 ? (
+      <div class="post-list">
+        {posts.map((post) => (
+          <article class="post-card">
+            <div class="post-card-meta">
+              <span class="category-badge">{categoryLabel}</span>
+              <time datetime={post.data.pubDate.toISOString()}>
+                {post.data.pubDate.toLocaleDateString('ja-JP')}
+              </time>
+            </div>
+            <h2 class="post-card-title">
+              <a href={`/archives/${post.data.postId}`}>{post.data.title}</a>
+            </h2>
+            <p class="post-card-desc">{post.data.description}</p>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p>現在、このカテゴリーには公開中の記事がありません。</p>
+    )}
+  </section>
+</BaseLayout>
+

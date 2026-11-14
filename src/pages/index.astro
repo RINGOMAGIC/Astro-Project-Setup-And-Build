@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../content.config';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout title="ASKD AI Report">
+  <section class="hero-section">
+    <span class="hero-eyebrow">実践型エンタープライズ・中小企業DXメディア</span>
+    <h1>現場・経営・未来を結ぶ、持続可能なIT実装の記録</h1>
+    <p>
+      約40年にわたる大規模ITインフラ構築・交通IC決済システム運用・企業役員（CIO）としての経営実務経験をもとに、中小企業の現場DX、生成AI・自律型AI基盤、そして破綻しないシステム運用とガバナンス設計を検証・発信します。
+    </p>
+  </section>
+
+  <section aria-labelledby="heading-tools">
+    <h2 id="heading-tools" class="section-heading">注目コンテンツ・実務リソース</h2>
+    <div class="tools-grid">
+      <a href="/simulation" class="tool-card">
+        <div>
+          <span class="tool-card-badge">インタラクティブ検証</span>
+          <h3>AI決済 収益・マージン循環シミュレーター</h3>
+          <p>アカウント抽象化（ERC-4337）とL2×ステーブルコイン（JPYC）によるマイクロペイメントの利益率・手数料削減効果をブラウザ上で試算できます。</p>
+        </div>
+        <span class="tool-card-link">決済シミュレーターを開く &rarr;</span>
+      </a>
+      <a href="https://ringomagic.sakuraweb.com/" target="_blank" rel="noopener" class="tool-card">
+        <div>
+          <span class="tool-card-badge">実績・シミュレーター・アーカイブ</span>
+          <h3>公式ポートフォリオ＆検証ツール群</h3>
+          <p>40年のシステム開発・インフラ運用の歩み、公開中の経営・DXシミュレーター、技術検証アーカイブをご覧いただけます。</p>
+        </div>
+        <span class="tool-card-link">ポートフォリオを開く &rarr;</span>
+      </a>
+      <a href="/profile" class="tool-card">
+        <div>
+          <span class="tool-card-badge">E-E-A-T / 運営者情報</span>
+          <h3>技術の現場を歩き続けて — 40年の実務と経歴</h3>
+          <p>汎用機・都市インフラ・交通系IC決済から中小企業の現場DX・AI実装まで携わってきた運営者（天野 昌彦）の経歴と運営方針。</p>
+        </div>
+        <span class="tool-card-link">運営者プロフィールを見る &rarr;</span>
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="heading-categories">
+    <h2 id="heading-categories" class="section-heading">カテゴリーから探す</h2>
+    <div class="category-nav-grid">
+      <a href="/category/dx-practice" class="category-nav-card">
+        <strong>{CATEGORIES['dx-practice']}</strong>
+        <span>業務プロセス改善・SaaS導入・現場定着の実践知</span>
+      </a>
+      <a href="/category/tech-infra" class="category-nav-card">
+        <strong>{CATEGORIES['tech-infra']}</strong>
+        <span>生成AI検証・クラウド基盤・自律型AI決済アーキテクチャ</span>
+      </a>
+      <a href="/category/business-governance" class="category-nav-card">
+        <strong>{CATEGORIES['business-governance']}</strong>
+        <span>IT投資判断・セキュリティ・BCP・経営ガバナンス</span>
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="heading-latest">
+    <h2 id="heading-latest" class="section-heading">最新記事一覧</h2>
+    <div class="post-list">
+      {posts.map((post) => (
+        <article class="post-card">
+          <div class="post-card-meta">
+            <a href={`/category/${post.data.category}`} class="category-badge">
+              {CATEGORIES[post.data.category]}
+            </a>
+            <time datetime={post.data.pubDate.toISOString()}>
+              {post.data.pubDate.toLocaleDateString('ja-JP')}
+            </time>
+          </div>
+          <h3 class="post-card-title">
+            <a href={`/archives/${post.data.postId}`}>{post.data.title}</a>
+          </h3>
+          <p class="post-card-desc">{post.data.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,63 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../../content.config';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { id: post.data.postId },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const categoryLabel = CATEGORIES[post.data.category];
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  ogImage={post.data.heroImage}
+>
+  <article class="post-article">
+    <header class="post-header">
+      <a href={`/category/${post.data.category}`} class="category-badge">
+        {categoryLabel}
+      </a>
+      <h1>{post.data.title}</h1>
+      <div class="post-meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          公開日: {post.data.pubDate.toLocaleDateString('ja-JP')}
+        </time>
+        {post.data.updatedDate && (
+          <time datetime={post.data.updatedDate.toISOString()}>
+            （更新日: {post.data.updatedDate.toLocaleDateString('ja-JP')}）
+          </time>
+        )}
+      </div>
+      {post.data.heroImage && (
+        <img src={post.data.heroImage} alt={post.data.title} class="hero-image" loading="eager" />
+      )}
+    </header>
+
+    <div class="post-body">
+      <Content />
+    </div>
+
+    <aside class="author-box">
+      <h2>この記事を書いた人</h2>
+      <p>
+        <strong>天野 昌彦（Masahiko Amano）</strong><br />
+        大規模エンタープライズ基盤構築から交通IC決済インフラ運用、企業役員・CIOとしてのDX推進や財務・BCP実務まで約40年にわたり現場と経営に従事。机上の理想論ではなく、現場で無理なく機能し続ける実装を検証・発信しています。
+      </p>
+      <p class="author-links">
+        <a href="/profile">詳しいプロフィール</a> /
+        <a href="https://ringomagic.sakuraweb.com/" target="_blank" rel="noopener">公式ポートフォリオ</a> /
+        <a href="https://note.com/ringomagic/" target="_blank" rel="noopener">note</a>
+      </p>
+    </aside>
+  </article>
+</BaseLayout>
+

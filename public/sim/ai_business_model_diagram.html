@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Payment Business Model Visualizer - ASKD AI Report</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Glow effects */
+        .glow-blue {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+        }
+        .glow-purple {
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+        }
+        /* Scan Line Animation for Canvas Container */
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        .scan-container::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 8px #10b981;
+            animation: scan 6s infinite linear;
+            pointer-events: none;
+            left: 0;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/40 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-blue-600 text-white p-2 sm:p-2.5 rounded-xl font-bold text-lg sm:text-xl tracking-wider shadow-lg shadow-blue-500/20">ASKD</div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold leading-tight text-slate-100 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            ASKD AI Business Model Visualizer
+                            <span class="text-[10px] sm:text-xs font-normal text-blue-400 bg-blue-500/10 border border-blue-500/20 px-1.5 sm:px-2 py-0.5 rounded-full">WebX2026 Special</span>
+                        </h1>
+                        <p class="text-[10px] sm:text-xs text-slate-400 mt-0.5">「AIがお金を使う日」― プログラマブルマネーが生み出す極小経済圏の可視化</p>
+                    </div>
+                </div>
+                <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse glow-emerald md:hidden shrink-0"></div>
+            </div>
+            <div class="hidden md:flex items-center gap-3">
+                <div class="text-xs text-right">
+                    <span class="text-slate-500">アーキテクチャ:</span>
+                    <span class="text-emerald-400 font-bold">ERC-4337 (AA) + JPYC ステーブルコイン</span>
+                </div>
+                <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse glow-emerald"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        
+        <!-- Left Column: Business Parameters & Controls (4 cols) -->
+        <section class="lg:col-span-4 flex flex-col gap-5 sm:gap-6 order-2 lg:order-1">
+            
+            <!-- Simulation Controller Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col gap-4">
+                <h2 class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <i class="fa-solid fa-sliders text-blue-500"></i> ビジネス設計パラメータ
+                </h2>
+                
+                <!-- Parameter 1: Contract Revenue -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-400 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-hand-holding-dollar text-emerald-500"></i> ① 顧客からの受注単価
+                        </span>
+                        <span class="mono text-emerald-400 font-bold" id="val-client-pay">5,000 JPYC</span>
+                    </div>
+                    <input id="range-client-pay" type="range" min="1000" max="20000" step="500" value="5000" 
+                        class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                        <span>1,000</span>
+                        <span>20,000 JPYC / 件</span>
+                    </div>
+                </div>
+
+                <!-- Parameter 2: API Calls count -->
+                <div class="flex flex-col gap-1.5 mt-1">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-400 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-server text-purple-500"></i> ② AIの外部API利用回数 (1件あたり)
+                        </span>
+                        <span class="mono text-purple-400 font-bold" id="val-api-calls">12 回</span>
+                    </div>
+                    <input id="range-api-calls" type="range" min="1" max="50" step="1" value="12" 
+                        class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                        <span>1回</span>
+                        <span>50回 / 処理</span>
+                    </div>
+                </div>
+
+                <!-- Parameter 3: Cost per API call -->
+                <div class="flex flex-col gap-1.5 mt-1">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-400 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> ③ 外部APIの平均利用単価 (1回)
+                        </span>
+                        <span class="mono text-amber-400 font-bold" id="val-api-cost">50 JPYC</span>
+                    </div>
+                    <input id="range-api-cost" type="range" min="5" max="200" step="5" value="50" 
+                        class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                        <span>5円</span>
+                        <span>200 JPYC / 回</span>
+                    </div>
+                </div>
+
+                <!-- Parameter 4: Expected monthly volume -->
+                <div class="flex flex-col gap-1.5 mt-1">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-400 font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-chart-line text-blue-500"></i> ④ 月間予想処理件数 (自動化ボリューム)
+                        </span>
+                        <span class="mono text-blue-400 font-bold" id="val-monthly-volume">250 件</span>
+                    </div>
+                    <input id="range-monthly-volume" type="range" min="50" max="2000" step="50" value="250" 
+                        class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                        <span>50件</span>
+                        <span>2,000 件 / 月</span>
+                    </div>
+                </div>
+
+                <!-- Interaction Triggers -->
+                <div class="mt-3 pt-3 border-t border-slate-800 flex flex-col gap-2.5">
+                    <button id="btn-trigger-tx" class="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-950/40 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> 1サイクル自動実行 (資金循環デモ)
+                    </button>
+                    <button id="btn-reset-analytics" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 rounded-lg text-xs font-semibold transition border border-slate-700">
+                        シミュレーション累積をリセット
+                    </button>
+                </div>
+            </div>
+
+            <!-- Real-time Cost Benefit comparison panel -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <i class="fa-solid fa-scale-balanced text-amber-500"></i> 手数料負けの解消（従来比）
+                </h3>
+                
+                <!-- JPYC vs Existing (Stripe API / Wire Transfer) -->
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <div class="flex justify-between mb-1 text-slate-400 text-[11px] sm:text-xs">
+                            <span>既存決済手数料 (平均3.6% + 40円)</span>
+                            <span class="mono text-red-400 font-bold" id="val-legacy-fee">0 JPYC</span>
+                        </div>
+                        <div class="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800">
+                            <div id="bar-legacy-fee" class="bg-red-500/80 h-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1 text-slate-400 text-[11px] sm:text-xs">
+                            <span>ブロックチェーン手数料 (Polygon L2 ガス代)</span>
+                            <span class="mono text-emerald-400 font-bold">約 0.05 JPYC</span>
+                        </div>
+                        <div class="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800">
+                            <div class="bg-emerald-500 h-full glow-emerald" style="width: 2%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/60 rounded-xl p-3 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+                    <span class="text-emerald-400 font-bold">💡 決済構造の優位性:</span>
+                    既存決済では1回数円の超少額決済（マイクロペイメント）を頻発させると手数料が売上を上回ります。ステーブルコインとL2の連携により、AI同士の極小・高頻度決済が自律的に成立します。
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Visualizer Canvas & Business Analysis (8 cols) -->
+        <section class="lg:col-span-8 flex flex-col gap-5 sm:gap-6 order-1 lg:order-2">
+            
+            <!-- Interactive Live Architecture Diagram -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col relative overflow-hidden scan-container">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-800 pb-3 mb-3 z-10">
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-nodes text-emerald-400"></i> 自律的マージン循環フロー (LIVE)
+                        </h2>
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">スライダー操作に合わせてお金（JPYC粒子）の流れとマージンが変化します</p>
+                    </div>
+                    <!-- Legend -->
+                    <div class="flex items-center gap-2.5 sm:gap-3 text-[10px]">
+                        <span class="flex items-center gap-1 text-slate-400">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 顧客売上
+                        </span>
+                        <span class="flex items-center gap-1 text-slate-400">
+                            <span class="w-2 h-2 rounded-full bg-purple-400"></span> API原価
+                        </span>
+                        <span class="flex items-center gap-1 text-slate-400">
+                            <span class="w-2 h-2 rounded-full bg-blue-400"></span> 純利益
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Canvas Visual Space -->
+                <div class="h-[340px] sm:h-[380px] relative rounded-2xl bg-slate-950 border border-slate-850 overflow-hidden z-10 flex flex-col">
+                    <canvas id="canvas-flow" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                    
+                    <!-- Top: Client -->
+                    <div class="absolute top-3 left-1/2 -translate-x-1/2 bg-slate-900/90 border border-emerald-500/30 rounded-xl px-2.5 py-1 text-center shadow-lg pointer-events-none w-32 sm:w-36">
+                        <div class="text-[9px] sm:text-[10px] text-emerald-400 font-extrabold flex items-center justify-center gap-1 uppercase">
+                            <i class="fa-solid fa-user-tie"></i> Client
+                        </div>
+                        <div class="text-[11px] sm:text-xs font-bold mt-0.5" id="node-client-label">5,000 JPYC</div>
+                    </div>
+
+                    <!-- Center: ASKD AI Agent -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-900/95 border-2 border-blue-500 rounded-xl px-3 sm:px-4 py-2 text-center shadow-xl pointer-events-none w-36 sm:w-44">
+                        <div class="text-[9px] sm:text-[10px] text-blue-400 font-extrabold flex items-center justify-center gap-1.5 uppercase">
+                            <i class="fa-solid fa-robot"></i> ASKD AI
+                        </div>
+                        <div class="text-[10px] sm:text-xs font-bold mt-0.5 leading-tight" id="node-ai-label">自動決済コア</div>
+                        <div class="text-[8px] sm:text-[9px] text-slate-500 mt-1 bg-slate-950 rounded px-1 py-0.5 border border-slate-800">稼働待機中</div>
+                    </div>
+
+                    <!-- Bottom Left: Micro API / External Services -->
+                    <div class="absolute bottom-3 left-2 sm:left-5 bg-slate-900/90 border border-purple-500/30 rounded-xl px-2 py-1 text-center shadow-lg pointer-events-none w-28 sm:w-36">
+                        <div class="text-[9px] sm:text-[10px] text-purple-400 font-extrabold flex items-center justify-center gap-1 uppercase">
+                            <i class="fa-solid fa-network-wired"></i> API Services
+                        </div>
+                        <div class="text-[10px] sm:text-xs font-bold mt-0.5" id="node-api-label">原価: 600 JPYC</div>
+                        <div class="text-[8px] sm:text-[9px] text-slate-400" id="node-api-sub">12回 × 50 JPYC</div>
+                    </div>
+
+                    <!-- Bottom Right: Admin Secure Vault -->
+                    <div class="absolute bottom-3 right-2 sm:right-5 bg-slate-900/90 border border-blue-500/30 rounded-xl px-2 py-1 text-center shadow-lg pointer-events-none w-28 sm:w-36">
+                        <div class="text-[9px] sm:text-[10px] text-blue-400 font-extrabold flex items-center justify-center gap-1 uppercase">
+                            <i class="fa-solid fa-shield-halved"></i> Tangem Vault
+                        </div>
+                        <div class="text-[10px] sm:text-xs font-bold mt-0.5 text-emerald-400" id="node-vault-label">+4,400 JPYC</div>
+                        <div class="text-[8px] sm:text-[9px] text-slate-400" id="node-vault-sub">純利益 (88.0%)</div>
+                    </div>
+                </div>
+
+                <!-- Live Logs from visualizer -->
+                <div class="mt-3 bg-slate-950 rounded-xl p-2.5 sm:p-3 border border-slate-850 h-20 overflow-y-auto font-mono text-[9px] sm:text-[10px] text-slate-400 space-y-1 z-10" id="analytics-log">
+                    <div class="text-slate-500">[SYSTEM] 価値循環シミュレーターの初期化が完了しました。</div>
+                    <div class="text-slate-500">[SYSTEM] スライダーを操作して想定ビジネスの数値変化を観察してください。</div>
+                </div>
+
+            </div>
+
+            <!-- Business Analytics Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                
+                <!-- Margin rate card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between h-28 sm:h-32 relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-blue-500/5 rounded-full blur-xl"></div>
+                    <div>
+                        <span class="text-xs text-slate-400 flex items-center gap-1">
+                            <i class="fa-solid fa-percent text-blue-500"></i> ビジネス粗利益率
+                        </span>
+                        <h4 class="text-xl sm:text-2xl font-extrabold text-blue-400 mt-1 sm:mt-2" id="stat-margin-rate">0.0%</h4>
+                    </div>
+                    <div class="text-[9px] sm:text-[10px] text-slate-500" id="stat-margin-formula">
+                        (5,000 - 600) / 5,000
+                    </div>
+                </div>
+
+                <!-- Monthly profit projection card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between h-28 sm:h-32 relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-emerald-500/5 rounded-full blur-xl"></div>
+                    <div>
+                        <span class="text-xs text-slate-400 flex items-center gap-1">
+                            <i class="fa-solid fa-coins text-emerald-500"></i> 想定月間利益 (自動)
+                        </span>
+                        <h4 class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1 sm:mt-2" id="stat-monthly-profit">0 JPYC</h4>
+                    </div>
+                    <div class="text-[9px] sm:text-[10px] text-slate-500" id="stat-monthly-formula">
+                        月間250回処理時の純利益
+                    </div>
+                </div>
+
+                <!-- Annual leverage model projection -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between h-28 sm:h-32 relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-purple-500/5 rounded-full blur-xl"></div>
+                    <div>
+                        <span class="text-xs text-slate-400 flex items-center gap-1">
+                            <i class="fa-solid fa-calendar text-purple-500"></i> 年間自動獲得マージン
+                        </span>
+                        <h4 class="text-xl sm:text-2xl font-extrabold text-purple-400 mt-1 sm:mt-2" id="stat-annual-profit">0 JPYC</h4>
+                    </div>
+                    <div class="text-[9px] sm:text-[10px] text-slate-500">
+                        自動不労収益モデル
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 py-5 mt-8 sm:mt-12 bg-slate-950 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© 2026 ASKD AI Report. Created for the Future of Programmable Enterprise Economy.</p>
+        </div>
+    </footer>
+
+    <!-- Audio Synthesis Utility -->
+    <script>
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'payment') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(783.99, now + 0.08);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'micro') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(1046.5, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'margin') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.setValueAtTime(880.00, now + 0.05);
+                    osc.frequency.setValueAtTime(1174.66, now + 0.1);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                }
+            } catch (e) {
+                // Audio context handling fallback
+            }
+        }
+    </script>
+
+    <!-- Visualization & Calculation Script -->
+    <script>
+        // Parameters States
+        let clientPay = 5000;
+        let apiCalls = 12;
+        let apiCost = 50;
+        let monthlyVolume = 250;
+
+        // Elements
+        const rangeClientPay = document.getElementById('range-client-pay');
+        const rangeApiCalls = document.getElementById('range-api-calls');
+        const rangeApiCost = document.getElementById('range-api-cost');
+        const rangeMonthlyVolume = document.getElementById('range-monthly-volume');
+
+        const valClientPay = document.getElementById('val-client-pay');
+        const valApiCalls = document.getElementById('val-api-calls');
+        const valApiCost = document.getElementById('val-api-cost');
+        const valMonthlyVolume = document.getElementById('val-monthly-volume');
+
+        // Stats elements
+        const nodeClientLabel = document.getElementById('node-client-label');
+        const nodeApiLabel = document.getElementById('node-api-label');
+        const nodeApiSub = document.getElementById('node-api-sub');
+        const nodeVaultLabel = document.getElementById('node-vault-label');
+        const nodeVaultSub = document.getElementById('node-vault-sub');
+        const statMarginRate = document.getElementById('stat-margin-rate');
+        const statMarginFormula = document.getElementById('stat-margin-formula');
+        const statMonthlyProfit = document.getElementById('stat-monthly-profit');
+        const statMonthlyFormula = document.getElementById('stat-monthly-formula');
+        const statAnnualProfit = document.getElementById('stat-annual-profit');
+        const valLegacyFee = document.getElementById('val-legacy-fee');
+        const barLegacyFee = document.getElementById('bar-legacy-fee');
+
+        const analyticsLog = document.getElementById('analytics-log');
+        const btnTrigger = document.getElementById('btn-trigger-tx');
+        const btnReset = document.getElementById('btn-reset-analytics');
+
+        // Canvas setup
+        const canvas = document.getElementById('canvas-flow');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        let nodes = {
+            client: { x: 0, y: 0 },
+            ai: { x: 0, y: 0 },
+            api: { x: 0, y: 0 },
+            vault: { x: 0, y: 0 }
+        };
+
+        function updateCanvasDimensions() {
+            width = canvas.width = canvas.parentElement.clientWidth;
+            height = canvas.height = canvas.parentElement.clientHeight;
+            
+            const isSmall = width < 500;
+            const horizontalOffset = isSmall ? 65 : 85;
+            const bottomOffset = isSmall ? 45 : 55;
+
+            nodes.client = { x: width / 2, y: 40 };
+            nodes.ai = { x: width / 2, y: height / 2 };
+            nodes.api = { x: horizontalOffset, y: height - bottomOffset };
+            nodes.vault = { x: width - horizontalOffset, y: height - bottomOffset };
+        }
+
+        // Particles
+        let particles = [];
+
+        class Particle {
+            constructor(startX, startY, targetX, targetY, color, size, speed, type) {
+                this.startX = startX;
+                this.startY = startY;
+                this.x = startX;
+                this.y = startY;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.color = color;
+                this.size = size;
+                this.speed = speed;
+                this.progress = 0;
+                this.type = type;
+            }
+
+            update() {
+                this.progress += this.speed;
+                if (this.progress > 1) this.progress = 1;
+                this.x = this.startX + (this.targetX - this.startX) * this.progress;
+                this.y = this.startY + (this.targetY - this.startY) * this.progress;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function addParticleFlow(startX, startY, targetX, targetY, color, size, speed, count, delayMs = 0, type = '') {
+            setTimeout(() => {
+                for (let i = 0; i < count; i++) {
+                    setTimeout(() => {
+                        let p = new Particle(startX, startY, targetX, targetY, color, size + (Math.random() * 1.5), speed + (Math.random() * 0.004), type);
+                        particles.push(p);
+                    }, i * 70);
+                }
+            }, delayMs);
+        }
+
+        // Recalculate metrics
+        function recalculate() {
+            const totalApiCost = apiCalls * apiCost;
+            const pureProfit = clientPay - totalApiCost;
+            const marginRate = (pureProfit / clientPay) * 100;
+            const estMonthlyProfit = pureProfit * monthlyVolume;
+            const estAnnualProfit = estMonthlyProfit * 12;
+
+            const legacySingleFee = (clientPay * 0.036) + 40;
+
+            // Update Labels
+            valClientPay.textContent = `${clientPay.toLocaleString()} JPYC`;
+            valApiCalls.textContent = `${apiCalls} 回`;
+            valApiCost.textContent = `${apiCost} JPYC`;
+            valMonthlyVolume.textContent = `${monthlyVolume.toLocaleString()} 件`;
+
+            nodeClientLabel.textContent = `${clientPay.toLocaleString()} JPYC`;
+            nodeApiLabel.textContent = `原価: ${totalApiCost.toLocaleString()} JPYC`;
+            nodeApiSub.textContent = `${apiCalls}回 × ${apiCost} JPYC`;
+
+            const profitSign = pureProfit >= 0 ? '+' : '';
+            nodeVaultLabel.textContent = `${profitSign}${pureProfit.toLocaleString()} JPYC`;
+            nodeVaultSub.textContent = `純利益 (${marginRate.toFixed(1)}%)`;
+            nodeVaultSub.className = `text-[8px] sm:text-[9px] ${marginRate >= 50 ? 'text-emerald-400' : 'text-slate-400'}`;
+            
+            // Stats updates
+            statMarginRate.textContent = `${marginRate.toFixed(1)}%`;
+            statMarginRate.className = `text-xl sm:text-2xl font-extrabold mt-1 sm:mt-2 ${marginRate >= 50 ? 'text-blue-400' : marginRate >= 10 ? 'text-amber-400' : 'text-red-400'}`;
+            statMarginFormula.textContent = `(${clientPay.toLocaleString()} - ${totalApiCost.toLocaleString()}) / ${clientPay.toLocaleString()}`;
+
+            statMonthlyProfit.textContent = `${estMonthlyProfit.toLocaleString()} JPYC`;
+            statMonthlyFormula.textContent = `月間${monthlyVolume.toLocaleString()}件処理時の純利益`;
+
+            statAnnualProfit.textContent = `${estAnnualProfit.toLocaleString()} JPYC`;
+
+            // Legacy comparison
+            valLegacyFee.textContent = `${Math.round(legacySingleFee).toLocaleString()} JPYC`;
+            const maxComparisonCap = 1000;
+            const percentageRatio = Math.min((legacySingleFee / maxComparisonCap) * 100, 100);
+            barLegacyFee.style.width = `${percentageRatio}%`;
+        }
+
+        function addLog(text, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            let color = 'text-slate-400';
+            if (type === 'success') color = 'text-emerald-400 font-bold';
+            if (type === 'cost') color = 'text-purple-400';
+            if (type === 'profit') color = 'text-blue-400 font-bold';
+            
+            const div = document.createElement('div');
+            div.className = color;
+            div.innerHTML = `<span class="text-slate-600">[${time}]</span> ${text}`;
+            analyticsLog.appendChild(div);
+            analyticsLog.scrollTop = analyticsLog.scrollHeight;
+        }
+
+        // 1-Cycle flow trigger
+        function runFlowDemo() {
+            btnTrigger.disabled = true;
+            btnTrigger.className = "w-full py-3 px-4 bg-slate-800 text-slate-500 rounded-xl text-xs sm:text-sm font-extrabold cursor-not-allowed";
+            
+            addLog(`🚀 [開始] クライアントから案件を受託（想定: ${clientPay.toLocaleString()} JPYC）。`, 'success');
+            playSound('payment');
+
+            // Flow 1: Client -> AI
+            addParticleFlow(nodes.client.x, nodes.client.y, nodes.ai.x, nodes.ai.y, '#10b981', 3.5, 0.015, 8, 0, 'income');
+
+            // Flow 2: AI -> APIs
+            const costTotal = apiCalls * apiCost;
+            setTimeout(() => {
+                addLog(`🤖 外部APIへ ${apiCalls} 回の自律分散決済を実行（単価: ${apiCost} JPYC）。`, 'cost');
+                playSound('micro');
+                addParticleFlow(nodes.ai.x, nodes.ai.y, nodes.api.x, nodes.api.y, '#a78bfa', 2.5, 0.02, apiCalls, 0, 'cost');
+            }, 900);
+
+            // Flow 3: AI -> Vault
+            const marginProfit = clientPay - costTotal;
+            setTimeout(() => {
+                if (marginProfit >= 0) {
+                    addLog(`🛡️ タスク完了。差額 ${marginProfit.toLocaleString()} JPYC をTangem Vaultへ隔離保管しました。`, 'success');
+                    playSound('margin');
+                    addParticleFlow(nodes.ai.x, nodes.ai.y, nodes.vault.x, nodes.vault.y, '#3b82f6', 4, 0.012, 10, 0, 'profit');
+                } else {
+                    addLog(`⚠️ 警告: 原価が売上を超過しています。`, 'cost');
+                }
+            }, 2300);
+
+            setTimeout(() => {
+                btnTrigger.disabled = false;
+                btnTrigger.className = "w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-950/40 transition active:scale-[0.98] flex items-center justify-center gap-2";
+            }, 3600);
+        }
+
+        // Animation loop
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#1e293b';
+
+            // Lines
+            ctx.beginPath();
+            ctx.moveTo(nodes.client.x, nodes.client.y);
+            ctx.lineTo(nodes.ai.x, nodes.ai.y);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(nodes.ai.x, nodes.ai.y);
+            ctx.lineTo(nodes.api.x, nodes.api.y);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(nodes.ai.x, nodes.ai.y);
+            ctx.lineTo(nodes.vault.x, nodes.vault.y);
+            ctx.stroke();
+
+            // Particles
+            particles = particles.filter(p => {
+                p.update();
+                p.draw();
+                return p.progress < 1;
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            updateCanvasDimensions();
+        });
+
+        // Event Listeners
+        rangeClientPay.addEventListener('input', (e) => {
+            clientPay = parseInt(e.target.value);
+            recalculate();
+        });
+        rangeApiCalls.addEventListener('input', (e) => {
+            apiCalls = parseInt(e.target.value);
+            recalculate();
+        });
+        rangeApiCost.addEventListener('input', (e) => {
+            apiCost = parseInt(e.target.value);
+            recalculate();
+        });
+        rangeMonthlyVolume.addEventListener('input', (e) => {
+            monthlyVolume = parseInt(e.target.value);
+            recalculate();
+        });
+
+        btnTrigger.addEventListener('click', runFlowDemo);
+        btnReset.addEventListener('click', () => {
+            particles = [];
+            analyticsLog.innerHTML = '<div class="text-slate-500">[SYSTEM] シミュレーション累積とログをリセットしました。</div>';
+            playSound('margin');
+        });
+
+        // Init
+        window.onload = function() {
+            updateCanvasDimensions();
+            recalculate();
+            animate();
+        };
+
+    </script>
+</body>
+</html>

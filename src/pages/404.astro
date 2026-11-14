@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../content.config';
+---
+
+<BaseLayout
+  title="ページが見つかりません（404 Not Found）"
+  description="お探しのページは移動または削除された可能性があります。トップページまたは各カテゴリーよりお探しください。"
+  noindex={true}
+>
+  <article class="page-article">
+    <header class="page-header">
+      <span class="hero-eyebrow">404 Not Found</span>
+      <h1>お探しのページが見つかりません</h1>
+    </header>
+
+    <div class="page-body">
+      <p>
+        アクセスいただいたURLのページは、サイトリニューアルに伴い移動または削除されたか、URLが変更された可能性があります。恐れ入りますが、トップページまたは以下のカテゴリー一覧より目的の記事をお探しください。
+      </p>
+
+      <p>
+        <a href="/" class="btn-primary">トップページへ戻る &rarr;</a>
+      </p>
+
+      <h2>カテゴリーから記事を探す</h2>
+      <div class="category-nav-grid">
+        <a href="/category/dx-practice" class="category-nav-card">
+          <strong>{CATEGORIES['dx-practice']}</strong>
+          <span>業務プロセス改善・SaaS導入・現場定着の実践知</span>
+        </a>
+        <a href="/category/tech-infra" class="category-nav-card">
+          <strong>{CATEGORIES['tech-infra']}</strong>
+          <span>生成AI検証・クラウド基盤・自律型AI決済アーキテクチャ</span>
+        </a>
+        <a href="/category/business-governance" class="category-nav-card">
+          <strong>{CATEGORIES['business-governance']}</strong>
+          <span>IT投資判断・セキュリティ・BCP・経営ガバナンス</span>
+        </a>
+      </div>
+
+      <h2>主要ページへのリンク</h2>
+      <ul>
+        <li><a href="/">ASKD AI Report トップページ</a></li>
+        <li><a href="/profile">運営者情報・プロフィール</a></li>
+        <li><a href="/privacy">プライバシーポリシー</a></li>
+        <li><a href="/contact">お問い合わせ</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>
+

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="AI決済 収益・マージン循環シミュレーター"
+  description="AIエージェントによる自動決済において、従来の決済手数料と「L2×ステーブルコイン（JPYC）」がもたらす利益率・マージン循環を比較検証できるインタラクティブ・シミュレーターです。"
+>
+  <article class="page-article" style="max-width: 980px;">
+    <header class="page-header">
+      <span class="hero-eyebrow">Interactive Simulator</span>
+      <h1>AI決済 収益・マージン循環シミュレーター</h1>
+      <p>
+        AIエージェントによる自動決済において、従来の決済手数料（3.6%＋固定費）は利益を圧迫する最大の障壁となります。以下のインタラクティブ・ビジュアライザーで、パラメータ（単価・処理数）を操作し、<strong>「L2×ステーブルコイン（JPYC）」がもたらす圧倒的な利益率</strong>をご体感ください。
+      </p>
+    </header>
+
+    <div class="page-body">
+      <h2>1. AI決済 ビジネスモデル＆マージン循環ビジュアライザー</h2>
+      <div class="simulator-wrapper" style="margin-bottom: 2.5rem;">
+        <iframe
+          title="AI決済 ビジネスモデル＆マージン循環ビジュアライザー"
+          style="width: 100%; height: 750px; border: 1px solid #cbd5e1; border-radius: 12px; background: #0f172a;"
+          src="/sim/ai_business_model_diagram.html"
+          loading="lazy"
+        ></iframe>
+      </div>
+
+      <h2>2. AI決済 コスト・利益率比較シミュレーター</h2>
+      <div class="simulator-wrapper" style="margin-bottom: 2.5rem;">
+        <iframe
+          title="AI決済 コスト・利益率比較シミュレーター"
+          style="width: 100%; height: 680px; border: 1px solid #cbd5e1; border-radius: 12px; background: #0f172a;"
+          src="/sim/ai_payment_simulator.html"
+          loading="lazy"
+        ></iframe>
+      </div>
+
+      <div class="contact-box" style="text-align: center;">
+        <h3 style="margin-top: 0; border: none; padding: 0;">自社プロダクト・社内システムへのシミュレーション適用について</h3>
+        <p>
+          貴社のビジネスモデルや既存システム（Windows Server / クラウド基盤等）に合わせた収益試算・システム構成図の初期設計を個別で承ります。解説記事「<a href="/archives/429">自律型AIエージェントに「財布」を持たせる意味 — ERC-4337とステーブルコインが変えるB2B決済の未来</a>」もあわせてご覧ください。
+        </p>
+        <a href="/contact" class="btn-primary">個別コンサル・試算のご相談はこちら &rarr;</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
