@@ -203,6 +203,55 @@ function verifyZipEntries(zipPath) {
   return entries;
 }
 
+function scanDistForProhibitedTerms(allFiles) {
+  const targetExts = new Set(['.html', '.xml', '.svg']);
+  const targetFiles = allFiles.filter((f) => targetExts.has(path.extname(f.entryName).toLowerCase()));
+
+  const prohibitedTerms = [
+    '天野',
+    '昌彦',
+    '雅彦',
+    'Masahiko',
+    'Amano',
+    'amano',
+    'DCR',
+    '第一コンピュータリソース',
+    '日本IBM',
+    'アイ・ビー・エム',
+    '日立製作所',
+    '大阪ガス',
+    '神戸市役所',
+    '福岡県庁',
+    '長菱ソフトウェア',
+    'NTTデータMHI',
+    '長崎自動車',
+    '長崎バス',
+    'ココウォーク',
+    'エヌタス',
+    '太洋技研',
+    'ringomagic.sakuraweb.com',
+    'linkedin.com',
+  ];
+
+  const violations = [];
+  for (const file of targetFiles) {
+    const content = fs.readFileSync(file.fullPath, 'utf-8');
+    const matched = prohibitedTerms.filter((term) => content.includes(term));
+    if (matched.length > 0) {
+      violations.push({ entryName: file.entryName, matched });
+    }
+  }
+
+  console.log(`[PII・固有社名 残存スキャン検証 (対象: dist/ 内 HTML・XML・SVG 全 ${targetFiles.length} ファイル)]`);
+  console.log(`  検査対象ワード (${prohibitedTerms.length} 件): ${prohibitedTerms.join(', ')}`);
+  console.log(`  検出件数: ${violations.length} 件`);
+  if (violations.length > 0) {
+    console.error(`[package-release] 個人情報または固有社名が検出されました:`, violations);
+    process.exit(1);
+  }
+  console.log(`  ✔ 証明完了: 全 ${targetFiles.length} ファイルにおいて個人名・固有社名の残存は 0 件です。\n`);
+}
+
 function main() {
   if (!fs.existsSync(DIST_DIR)) {
     console.error(`[package-release] エラー: dist/ ディレクトリが存在しません。先に npm run build を実行してください。`);
@@ -210,6 +259,7 @@ function main() {
   }
 
   const allFiles = collectFiles(DIST_DIR).sort((a, b) => a.entryName.localeCompare(b.entryName));
+  scanDistForProhibitedTerms(allFiles);
   const codeOnlyFiles = allFiles.filter((f) => !f.entryName.startsWith('wp-content/'));
 
   const fullZipBytes = createZipArchive(allFiles, OUTPUT_FULL_ZIP);

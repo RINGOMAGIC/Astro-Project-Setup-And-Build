@@ -18,7 +18,7 @@ WordPress（Cocoon）で運用中の技術・経営実務メディア `https://a
 2. **一覧・固定ページの実装**
    - `src/pages/index.astro`: サイトのコンセプト紹介ヒーロー枠、シミュレーター等の注目ツール導線、最新記事一覧（`draft: false` のみ公開日降順）。
    - `src/pages/category/[slug].astro`: 3カテゴリーそれぞれの記事一覧ページ。
-   - `src/pages/profile.astro`: 運営者（天野 昌彦）の40年の経歴概要、運営方針、外部プレゼンス（`https://ringomagic.sakuraweb.com/`、`https://note.com/ringomagic/`）へのリンク。
+   - `src/pages/profile.astro`: 運営者（ギークおじ）の約40年の経歴概要、運営方針、外部プレゼンス（`https://note.com/ringomagic/`）へのリンク。
    - `src/pages/privacy.astro`: Google AdSense（Cookie・パーソナライズ広告およびGoogleの広告設定ページへの導線）、アクセス解析に関する標準的なプライバシーポリシー条項。
    - `src/pages/contact.astro`: 問い合わせ窓口案内ページ（Googleフォーム埋め込み枠または連絡先案内）。
    - `src/pages/404.astro`: トップページおよび各カテゴリーへ誘導する404ページ（`noindex: true`）。
