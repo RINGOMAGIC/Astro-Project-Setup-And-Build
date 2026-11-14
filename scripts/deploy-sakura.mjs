@@ -14,7 +14,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadSakuraConfig } from './setup-ssh.mjs';
 
@@ -38,6 +38,67 @@ function execCmd(command, args, options = {}) {
     stderr: (res.stderr || '').trim(),
     error: res.error ? res.error.message : '',
   };
+}
+
+/**
+ * Windows OpenSSH -> さくらサーバー (FreeBSD csh) のクォート崩れを防ぐため、
+ * spawn('ssh', [`${user}@${host}`, 'sh -s']) の標準入力(stdin)へ LF(\n) 区切りの
+ * POSIX sh スクリプトを直接流し込んで実行する
+ */
+function runRemoteSh(user, host, scriptLines) {
+  return new Promise((resolve) => {
+    const script = scriptLines.join('\n').replace(/\r\n/g, '\n') + '\n';
+    const child = spawn(
+      'ssh',
+      [
+        '-o',
+        'BatchMode=yes',
+        '-o',
+        'ConnectTimeout=15',
+        '-o',
+        'StrictHostKeyChecking=accept-new',
+        `${user}@${host}`,
+        'sh -s',
+      ],
+      {
+        cwd: ROOT_DIR,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      }
+    );
+
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk.toString('utf-8');
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk.toString('utf-8');
+    });
+
+    child.on('error', (err) => {
+      resolve({
+        ok: false,
+        status: -1,
+        stdout: stdout.trim(),
+        stderr: stderr.trim(),
+        error: err.message,
+      });
+    });
+
+    child.on('close', (code) => {
+      resolve({
+        ok: code === 0,
+        status: code,
+        stdout: stdout.trim(),
+        stderr: stderr.trim(),
+        error: '',
+      });
+    });
+
+    child.stdin.write(script, 'utf-8');
+    child.stdin.end();
+  });
 }
 
 /**
@@ -135,16 +196,10 @@ export async function runDeploy(options = {}, onLog = () => {}) {
   // =========================================================================
   recordStep(3, `SCP転送 (${target}:${remoteDir}/)`, 'running');
 
-  // リモートディレクトリの事前作成確認
-  const prepSsh = execCmd('ssh', [
-    '-o',
-    'BatchMode=yes',
-    '-o',
-    'ConnectTimeout=10',
-    '-o',
-    'StrictHostKeyChecking=accept-new',
-    target,
-    `sh -c "mkdir -p ${remoteDir}/archives"`,
+  // リモートディレクトリの事前作成確認 (stdin 経由の sh -s でクォート崩れを防止)
+  const prepSsh = await runRemoteSh(config.user, config.host, [
+    'set -eu',
+    `mkdir -p "${remoteDir}/archives"`,
   ]);
 
   if (!prepSsh.ok) {
@@ -179,50 +234,46 @@ export async function runDeploy(options = {}, onLog = () => {}) {
 
   // =========================================================================
   // Step 4: リモート展開＆古い下書き化記事HTMLの同期削除
+  //         ※ spawn('ssh', [target, 'sh -s']) の stdin に LF(\n) 区切りで流し込む
   //         ※ wp-content/ と .well-known/ には一切触れない安全仕様
   // =========================================================================
   recordStep(4, 'リモートZIP展開＆公開アーカイブ同期', 'running');
 
-  // 公開中の archives/*.html ホワイトリスト (例: "270.html 429.html ... 901.html")
   const allowedListStr = publishedFiles.join(' ');
 
-  // FreeBSD のログインシェル (csh/sh) 差異に影響されないよう sh -c "..." で実行
-  const remoteScript = [
-    `cd ${remoteDir}`,
-    `(unzip -oq deploy-code.zip 2>/dev/null || tar -xf deploy-code.zip)`,
-    `rm -f deploy-code.zip`,
-    `if [ -d archives ]; then`,
-    `  cd archives`,
-    `  for f in *.html; do`,
-    `    [ -e "$f" ] || continue`,
-    `    keep=0`,
-    `    for a in ${allowedListStr}; do`,
-    `      if [ "$f" = "$a" ]; then keep=1; break; fi`,
-    `    done`,
-    `    if [ "$keep" = "0" ]; then`,
-    `      echo "REMOVED_STALE:$f"`,
-    `      rm -f "$f"`,
-    `    fi`,
-    `  done`,
-    `fi`,
-    `echo "DEPLOY_EXTRACT_OK"`,
-  ].join(' && ');
+  const remoteScriptLines = [
+    'set -eu',
+    `cd "${remoteDir}"`,
+    'if command -v unzip >/dev/null 2>&1; then',
+    '  unzip -oq deploy-code.zip',
+    'else',
+    '  tar -xf deploy-code.zip',
+    'fi',
+    'rm -f deploy-code.zip',
+    'if [ -d archives ]; then',
+    '  cd archives',
+    '  for f in *.html; do',
+    '    if [ -f "$f" ]; then',
+    `      case " ${allowedListStr} " in`,
+    '        *" $f "*) ;;',
+    '        *)',
+    '          echo "REMOVED_STALE:$f"',
+    '          rm -f "$f"',
+    '          ;;',
+    '      esac',
+    '    fi',
+    '  done',
+    'fi',
+  ];
 
-  const extractRes = execCmd('ssh', [
-    '-o',
-    'BatchMode=yes',
-    '-o',
-    'ConnectTimeout=15',
-    target,
-    `sh -c '${remoteScript}'`,
-  ]);
+  const extractRes = await runRemoteSh(config.user, config.host, remoteScriptLines);
 
-  if (!extractRes.ok || !extractRes.stdout.includes('DEPLOY_EXTRACT_OK')) {
+  if (!extractRes.ok) {
     recordStep(
       4,
       'リモートZIP展開＆公開アーカイブ同期',
       'error',
-      `リモート展開中にエラーが発生しました:\n${extractRes.stderr || extractRes.stdout}`
+      `リモート展開中にエラーが発生しました:\n${extractRes.stderr || extractRes.stdout || extractRes.error}`
     );
     return { ok: false, abortedAtStep: 4, steps, logs: logLines.join('\n') };
   }

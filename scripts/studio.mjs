@@ -1444,10 +1444,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // 7. POST /api/deploy (Run 5-step deploy pipeline)
+    // 7. POST /api/deploy (Run 5-step deploy pipeline; dynamic import to always use latest script)
     if (req.method === 'POST' && pathname === '/api/deploy') {
       const body = await readJsonBody(req);
-      const result = await runDeploy({
+      const mod = await import(`./deploy-sakura.mjs?t=${Date.now()}`);
+      const result = await mod.runDeploy({
         targetPostId: body.targetPostId || '',
         commitMessage: body.commitMessage || '',
       });
