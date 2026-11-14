@@ -6,7 +6,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "package": "npm run build && node scripts/package-release.mjs"
+    "package": "npm run build && node scripts/package-release.mjs",
+    "studio": "node scripts/studio.mjs",
+    "deploy": "node scripts/deploy-sakura.mjs",
+    "setup:ssh": "node scripts/setup-ssh.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",
