@@ -4,7 +4,7 @@ title: "PHP障害と「薄い二次情報」のノイズを経て考える、単
 description: "WordPress（PHP＋MySQL）による運用負荷や障害リスク、そして二次情報が一次情報の価値を希釈させる構造的課題を踏まえ、当サイトをAstroによる完全静的構成へと刷新した設計判断と具体的な実装手順を記録します。"
 pubDate: 2026-11-15
 category: "business-governance"
-heroImage: "/images/post-901-hero.svg"
+heroImage: "/images/posts/20261115-055607-e6cfb60c-1326-4349-8a8c-cd26910e424b.webp"
 draft: false
 ---
 
