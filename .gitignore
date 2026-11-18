@@ -5,6 +5,9 @@ dist/
 wordpress-export.xml
 deploy-release.zip
 deploy-code.zip
+deploy-code.tar.gz
+public/backups/
+backups/
 scripts/*.json
 audit-result.json
 link-scan.json

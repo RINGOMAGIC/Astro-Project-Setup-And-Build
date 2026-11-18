@@ -18,8 +18,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
+const SRC_BLOG_DIR = path.join(ROOT_DIR, 'src', 'content', 'blog');
+const DIST_BLOG_DIR = path.join(DIST_DIR, 'content', 'blog');
 const OUTPUT_FULL_ZIP = path.join(ROOT_DIR, 'deploy-release.zip');
 const OUTPUT_CODE_ZIP = path.join(ROOT_DIR, 'deploy-code.zip');
+const OUTPUT_CODE_TAR_GZ = path.join(ROOT_DIR, 'deploy-code.tar.gz');
 
 // CRC32 計算テーブル
 const CRC_TABLE = new Uint32Array(256);
@@ -203,8 +206,121 @@ function verifyZipEntries(zipPath) {
   return entries;
 }
 
+function syncMarkdownAndSitemapToDist() {
+  // 0. public/ 直下の CMS・設定ファイルを dist/ に同期
+  for (const pubFile of ['sakura-cms.php', 'admin.php', '.htaccess']) {
+    const srcPub = path.join(ROOT_DIR, 'public', pubFile);
+    if (fs.existsSync(srcPub)) {
+      fs.copyFileSync(srcPub, path.join(DIST_DIR, pubFile));
+    }
+  }
+  // 1. src/content/blog/*.md を dist/content/blog/*.md に同期（sakura-cms.php 用）
+  if (fs.existsSync(SRC_BLOG_DIR)) {
+    fs.mkdirSync(DIST_BLOG_DIR, { recursive: true });
+    for (const f of fs.readdirSync(SRC_BLOG_DIR)) {
+      if (f.endsWith('.md')) {
+        fs.copyFileSync(path.join(SRC_BLOG_DIR, f), path.join(DIST_BLOG_DIR, f));
+      }
+    }
+  }
+  // 2. dist/sitemap-0.xml を dist/sitemap.xml としても配置
+  const sitemap0 = path.join(DIST_DIR, 'sitemap-0.xml');
+  const sitemapMain = path.join(DIST_DIR, 'sitemap.xml');
+  if (fs.existsSync(sitemap0)) {
+    fs.copyFileSync(sitemap0, sitemapMain);
+  }
+}
+
+function makeTarHeaderBlock({ name, size, mtime, typeflag = '0', mode = 0o644 }) {
+  const block = Buffer.alloc(512, 0);
+  block.write(name.slice(0, 100), 0, 100, 'utf-8');
+  block.write(mode.toString(8).padStart(7, '0') + '\0', 100, 8, 'ascii');
+  block.write('0000000\0', 108, 8, 'ascii'); // uid
+  block.write('0000000\0', 116, 8, 'ascii'); // gid
+  block.write(size.toString(8).padStart(11, '0') + '\0', 124, 12, 'ascii');
+  block.write(Math.floor(mtime / 1000).toString(8).padStart(11, '0') + '\0', 136, 12, 'ascii');
+  block.write('        ', 148, 8, 'ascii'); // checksum placeholder
+  block.write(typeflag, 156, 1, 'ascii');
+  block.write('ustar\0', 257, 6, 'ascii');
+  block.write('00', 263, 2, 'ascii');
+
+  let chksum = 0;
+  for (let i = 0; i < 512; i++) {
+    chksum += block[i];
+  }
+  block.write(chksum.toString(8).padStart(6, '0') + '\0 ', 148, 8, 'ascii');
+  return block;
+}
+
+function makePaxRecord(key, value) {
+  const body = ` ${key}=${value}\n`;
+  let len = Buffer.byteLength(body, 'utf-8') + 2;
+  let record = `${len}${body}`;
+  while (Buffer.byteLength(record, 'utf-8') !== len) {
+    len = Buffer.byteLength(record, 'utf-8');
+    record = `${len}${body}`;
+  }
+  return Buffer.from(record, 'utf-8');
+}
+
+/**
+ * UTF-8 (POSIX USTAR + PAX Extended Header) 対応の .tar.gz アーカイブを生成
+ * FreeBSD (さくらサーバ) の tar -xzf で日本語ファイル名も文字化けせず完全展開される
+ */
+function createTarGzArchive(files, outputPath) {
+  const chunks = [];
+
+  for (const file of files) {
+    const rawData = fs.readFileSync(file.fullPath);
+    const stat = fs.statSync(file.fullPath);
+    const nameBytes = Buffer.from(file.entryName, 'utf-8');
+    const isNonAscii = /[^\x20-\x7e]/.test(file.entryName);
+
+    if (isNonAscii || nameBytes.length > 99) {
+      const paxData = makePaxRecord('path', file.entryName);
+      const paxHeader = makeTarHeaderBlock({
+        name: `PaxHeader/${path.basename(file.entryName).replace(/[^\x20-\x7e]/g, '_').slice(0, 60)}`,
+        size: paxData.length,
+        mtime: stat.mtimeMs,
+        typeflag: 'x',
+        mode: 0o644,
+      });
+      chunks.push(paxHeader, paxData);
+      const paxRem = paxData.length % 512;
+      if (paxRem > 0) {
+        chunks.push(Buffer.alloc(512 - paxRem, 0));
+      }
+    }
+
+    const safeAsciiName = isNonAscii
+      ? file.entryName.replace(/[^\x20-\x7e]/g, '_').slice(0, 99)
+      : file.entryName.slice(0, 99);
+
+    const fileHeader = makeTarHeaderBlock({
+      name: safeAsciiName,
+      size: rawData.length,
+      mtime: stat.mtimeMs,
+      typeflag: '0',
+      mode: 0o644,
+    });
+    chunks.push(fileHeader, rawData);
+
+    const rem = rawData.length % 512;
+    if (rem > 0) {
+      chunks.push(Buffer.alloc(512 - rem, 0));
+    }
+  }
+
+  // End-of-archive marker (two 512-byte zero blocks)
+  chunks.push(Buffer.alloc(1024, 0));
+  const tarBuffer = Buffer.concat(chunks);
+  const gzBuffer = zlib.gzipSync(tarBuffer, { level: 9 });
+  fs.writeFileSync(outputPath, gzBuffer);
+  return gzBuffer.length;
+}
+
 function scanDistForProhibitedTerms(allFiles) {
-  const targetExts = new Set(['.html', '.xml', '.svg']);
+  const targetExts = new Set(['.html', '.xml', '.svg', '.php', '.md']);
   const targetFiles = allFiles.filter((f) => targetExts.has(path.extname(f.entryName).toLowerCase()));
 
   const prohibitedTerms = [
@@ -258,21 +374,25 @@ function main() {
     process.exit(1);
   }
 
+  syncMarkdownAndSitemapToDist();
+
   const allFiles = collectFiles(DIST_DIR).sort((a, b) => a.entryName.localeCompare(b.entryName));
   scanDistForProhibitedTerms(allFiles);
   const codeOnlyFiles = allFiles.filter((f) => !f.entryName.startsWith('wp-content/'));
 
   const fullZipBytes = createZipArchive(allFiles, OUTPUT_FULL_ZIP);
   const codeZipBytes = createZipArchive(codeOnlyFiles, OUTPUT_CODE_ZIP);
+  const codeTarGzBytes = createTarGzArchive(codeOnlyFiles, OUTPUT_CODE_TAR_GZ);
 
   console.log(`\n============================================================`);
-  console.log(`[1] フル版 (バックアップ用): ${OUTPUT_FULL_ZIP}`);
+  console.log(`[1] フル版ZIP (バックアップ用): ${OUTPUT_FULL_ZIP}`);
   console.log(`    サイズ: ${(fullZipBytes / 1024).toFixed(1)} KB (${fullZipBytes.toLocaleString()} bytes) / 収録: ${allFiles.length} 件`);
-  console.log(`[2] 軽量版 (wp-content/除外): ${OUTPUT_CODE_ZIP}`);
+  console.log(`[2] 軽量版ZIP (wp-content/除外): ${OUTPUT_CODE_ZIP}`);
   console.log(`    サイズ: ${(codeZipBytes / 1024).toFixed(1)} KB (${codeZipBytes.toLocaleString()} bytes) / 収録: ${codeOnlyFiles.length} 件`);
+  console.log(`[3] 軽量版TAR.GZ (UTF-8保持・さくら転送用): ${OUTPUT_CODE_TAR_GZ}`);
+  console.log(`    サイズ: ${(codeTarGzBytes / 1024).toFixed(1)} KB (${codeTarGzBytes.toLocaleString()} bytes) / 収録: ${codeOnlyFiles.length} 件`);
   console.log(`============================================================\n`);
 
-  // 軽量版 (deploy-code.zip) とフル版 (deploy-release.zip) の検証
   const codeEntries = verifyZipEntries(OUTPUT_CODE_ZIP);
   const codeEntryNames = codeEntries.map((e) => e.name);
   const codeEntrySet = new Set(codeEntryNames);
@@ -284,15 +404,20 @@ function main() {
   const requiredExactFiles = [
     '.htaccess',
     'ads.txt',
+    'sakura-cms.php',
+    'admin.php',
     'index.html',
     '404.html',
     'profile.html',
     'privacy.html',
     'contact.html',
     'simulation.html',
+    'sitemap.xml',
     'sitemap-index.xml',
     'sitemap-0.xml',
     'archives/270.html',
+    'archives/901.html',
+    'content/blog/post-901.md',
     'sim/ai_business_model_diagram.html',
     'sim/ai_payment_simulator.html',
   ];

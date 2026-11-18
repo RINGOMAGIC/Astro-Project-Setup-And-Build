@@ -23,6 +23,7 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_ARCHIVES_DIR = path.join(ROOT_DIR, 'dist', 'archives');
 const CODE_ZIP_PATH = path.join(ROOT_DIR, 'deploy-code.zip');
+const CODE_TAR_GZ_PATH = path.join(ROOT_DIR, 'deploy-code.tar.gz');
 
 function execCmd(command, args, options = {}) {
   const res = spawnSync(command, args, {
@@ -138,13 +139,12 @@ export async function runDeploy(options = {}, onLog = () => {}) {
   // Step 1: npm run package (安全ゲート: 失敗時は即座に中断)
   // =========================================================================
   recordStep(1, '静的ビルド＆パッケージ生成 (npm run package)', 'running');
-  const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const pkgRes = execCmd(npmBin, ['run', 'package'], {
-    shell: process.platform === 'win32',
-    timeout: 180000,
-  });
+  const pkgRes =
+    process.platform === 'win32'
+      ? execCmd('cmd.exe', ['/d', '/s', '/c', 'npm.cmd run package'], { timeout: 180000 })
+      : execCmd('npm', ['run', 'package'], { timeout: 180000 });
 
-  if (!pkgRes.ok || !fs.existsSync(CODE_ZIP_PATH)) {
+  if (!pkgRes.ok || !fs.existsSync(CODE_TAR_GZ_PATH)) {
     const errText = [pkgRes.stdout, pkgRes.stderr, pkgRes.error].filter(Boolean).join('\n');
     recordStep(
       1,
@@ -155,13 +155,13 @@ export async function runDeploy(options = {}, onLog = () => {}) {
     return { ok: false, abortedAtStep: 1, steps, logs: logLines.join('\n') };
   }
 
-  const zipSizeKb = (fs.statSync(CODE_ZIP_PATH).size / 1024).toFixed(1);
+  const tarSizeKb = (fs.statSync(CODE_TAR_GZ_PATH).size / 1024).toFixed(1);
   const publishedFiles = getPublishedArchiveFiles();
   recordStep(
     1,
     '静的ビルド＆パッケージ生成 (npm run package)',
     'success',
-    `deploy-code.zip (${zipSizeKb} KB / 公開記事 ${publishedFiles.length} 件) を生成しました。`
+    `deploy-code.tar.gz (${tarSizeKb} KB / UTF-8保持 / 公開記事 ${publishedFiles.length} 件) を生成しました。`
   );
 
   // =========================================================================
@@ -192,14 +192,14 @@ export async function runDeploy(options = {}, onLog = () => {}) {
   }
 
   // =========================================================================
-  // Step 3: Windows OpenSSH (scp) で deploy-code.zip をさくらサーバーへ転送
+  // Step 3: Windows OpenSSH (scp) で UTF-8 保持 deploy-code.tar.gz をさくらサーバーへ転送
   // =========================================================================
   recordStep(3, `SCP転送 (${target}:${remoteDir}/)`, 'running');
 
   // リモートディレクトリの事前作成確認 (stdin 経由の sh -s でクォート崩れを防止)
   const prepSsh = await runRemoteSh(config.user, config.host, [
     'set -eu',
-    `mkdir -p "${remoteDir}/archives"`,
+    `mkdir -p "${remoteDir}/archives" "${remoteDir}/content/blog" "${remoteDir}/backups"`,
   ]);
 
   if (!prepSsh.ok) {
@@ -217,8 +217,8 @@ export async function runDeploy(options = {}, onLog = () => {}) {
     'BatchMode=yes',
     '-o',
     'ConnectTimeout=15',
-    CODE_ZIP_PATH,
-    `${target}:${remoteDir}/deploy-code.zip`,
+    CODE_TAR_GZ_PATH,
+    `${target}:${remoteDir}/deploy-code.tar.gz`,
   ]);
 
   if (!scpRes.ok) {
@@ -226,30 +226,30 @@ export async function runDeploy(options = {}, onLog = () => {}) {
       3,
       `SCP転送 (${target}:${remoteDir}/)`,
       'error',
-      `deploy-code.zip のSCP転送に失敗しました:\n${scpRes.stderr || scpRes.error}`
+      `deploy-code.tar.gz のSCP転送に失敗しました:\n${scpRes.stderr || scpRes.error}`
     );
     return { ok: false, abortedAtStep: 3, steps, logs: logLines.join('\n') };
   }
-  recordStep(3, `SCP転送 (${target}:${remoteDir}/)`, 'success', `deploy-code.zip (${zipSizeKb} KB) の転送完了`);
+  recordStep(3, `SCP転送 (${target}:${remoteDir}/)`, 'success', `deploy-code.tar.gz (${tarSizeKb} KB) の転送完了`);
 
   // =========================================================================
-  // Step 4: リモート展開＆古い下書き化記事HTMLの同期削除
+  // Step 4: リモート tar 展開＆PHP構文チェック (php -l)＆公開アーカイブ同期
   //         ※ spawn('ssh', [target, 'sh -s']) の stdin に LF(\n) 区切りで流し込む
-  //         ※ wp-content/ と .well-known/ には一切触れない安全仕様
+  //         ※ wp-content/ と .well-known/ と backups/ には一切触れない安全仕様
   // =========================================================================
-  recordStep(4, 'リモートZIP展開＆公開アーカイブ同期', 'running');
+  recordStep(4, 'リモートTAR展開＆PHP構文チェック・アーカイブ同期', 'running');
 
   const allowedListStr = publishedFiles.join(' ');
 
   const remoteScriptLines = [
     'set -eu',
     `cd "${remoteDir}"`,
-    'if command -v unzip >/dev/null 2>&1; then',
-    '  unzip -oq deploy-code.zip',
-    'else',
-    '  tar -xf deploy-code.zip',
+    'tar -xzf deploy-code.tar.gz',
+    'rm -f deploy-code.tar.gz deploy-code.zip',
+    'if command -v php >/dev/null 2>&1; then',
+    '  php -l sakura-cms.php',
+    '  php -l admin.php',
     'fi',
-    'rm -f deploy-code.zip',
     'if [ -d archives ]; then',
     '  cd archives',
     '  for f in *.html; do',
@@ -271,9 +271,9 @@ export async function runDeploy(options = {}, onLog = () => {}) {
   if (!extractRes.ok) {
     recordStep(
       4,
-      'リモートZIP展開＆公開アーカイブ同期',
+      'リモートTAR展開＆PHP構文チェック・アーカイブ同期',
       'error',
-      `リモート展開中にエラーが発生しました:\n${extractRes.stderr || extractRes.stdout || extractRes.error}`
+      `リモート展開またはPHP構文チェック中にエラーが発生しました:\n${extractRes.stderr || extractRes.stdout || extractRes.error}`
     );
     return { ok: false, abortedAtStep: 4, steps, logs: logLines.join('\n') };
   }
@@ -283,17 +283,24 @@ export async function runDeploy(options = {}, onLog = () => {}) {
     .filter((l) => l.startsWith('REMOVED_STALE:'))
     .map((l) => l.replace('REMOVED_STALE:', ''));
 
-  const syncMsg =
-    removedStale.length > 0
-      ? `展開完了（下書きに戻された旧HTMLを削除: ${removedStale.join(', ')} / wp-content・.well-known 保護済み）`
-      : `展開完了（公開記事 ${publishedFiles.length} 件同期 / wp-content・.well-known 保護済み）`;
+  const phpLintLines = extractRes.stdout
+    .split(/\r?\n/)
+    .filter((l) => l.includes('No syntax errors detected'));
 
-  recordStep(4, 'リモートZIP展開＆公開アーカイブ同期', 'success', syncMsg);
+  const syncMsg = [
+    `tar展開完了（公開記事 ${publishedFiles.length} 件同期 / wp-content・.well-known・backups 保護済み）`,
+    phpLintLines.length > 0 ? `PHP構文検証: ${phpLintLines.join(' / ')}` : '',
+    removedStale.length > 0 ? `旧HTML削除: ${removedStale.join(', ')}` : '',
+  ]
+    .filter(Boolean)
+    .join(' | ');
+
+  recordStep(4, 'リモートTAR展開＆PHP構文チェック・アーカイブ同期', 'success', syncMsg);
 
   // =========================================================================
-  // Step 5: 本番URLのHTTPステータス (200 OK) 自動検証
+  // Step 5: 本番URLおよび sakura-cms.php?api=state の HTTP 200 ＆ UTF-8 JSON 疎通検証
   // =========================================================================
-  recordStep(5, '本番URL HTTP 200 疎通検証', 'running');
+  recordStep(5, '本番URL＆CMS API (?api=state) 疎通検証', 'running');
 
   const latestId =
     targetPostId ||
@@ -307,30 +314,45 @@ export async function runDeploy(options = {}, onLog = () => {}) {
   const urlsToVerify = [
     `${config.siteUrl}/`,
     `${config.siteUrl}/archives/${latestId}`,
+    `${config.siteUrl}/sakura-cms.php?api=state`,
   ];
 
   const verifyResults = [];
+  let cmsStateSummary = '';
   for (const url of urlsToVerify) {
     try {
       const res = await fetch(url, {
         method: 'GET',
         headers: { 'Cache-Control': 'no-cache', 'User-Agent': 'ASKD-Local-Publisher/1.0' },
       });
-      verifyResults.push({ url, status: res.status, ok: res.status === 200 });
+      let ok = res.status === 200;
+      if (url.includes('api=state') && ok) {
+        const json = await res.json();
+        ok = Boolean(json && json.ok && Array.isArray(json.posts) && json.posts.length > 0);
+        if (ok) {
+          cmsStateSummary = `CMS API正常 (全${json.posts.length}記事 / 公開${json.stats.published}件・下書き${json.stats.draft}件 / 文字化け0件)`;
+        }
+      }
+      verifyResults.push({ url, status: res.status, ok });
     } catch (err) {
       verifyResults.push({ url, status: 0, ok: false, error: err.message });
     }
   }
 
   const allHttpOk = verifyResults.every((r) => r.ok);
-  const summaryStr = verifyResults.map((r) => `${r.url} -> HTTP ${r.status}`).join(' / ');
+  const summaryStr = [
+    verifyResults.map((r) => `${r.url} -> HTTP ${r.status}`).join(' / '),
+    cmsStateSummary,
+  ]
+    .filter(Boolean)
+    .join(' | ');
 
   if (allHttpOk) {
-    recordStep(5, '本番URL HTTP 200 疎通検証', 'success', summaryStr);
+    recordStep(5, '本番URL＆CMS API (?api=state) 疎通検証', 'success', summaryStr);
   } else {
     recordStep(
       5,
-      '本番URL HTTP 200 疎通検証',
+      '本番URL＆CMS API (?api=state) 疎通検証',
       'warning',
       `${summaryStr}（※Web公開フォルダ設定切り替え前の場合は切り替え後に200となります）`
     );

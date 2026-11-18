@@ -4,8 +4,15 @@ RewriteBase /
 # 0. Let's Encrypt 無料SSL自動更新用パス（/.well-known/）をリライト対象から除外
 RewriteRule ^\.well-known/ - [L]
 
-# 1. 退避・非公開化した旧記事（6件）へは HTTP 410 (Gone) を返しインデックス削除を促進
+# 0-B. CMS保護ディレクトリ・内部データ・Markdown原稿への直接HTTPアクセスを 403 Forbidden で遮断
+RewriteRule ^(content|backups|src|scripts)(/|$) - [F,L]
+RewriteRule (^|/)\.(cms-auth\.php|sessions|env|git) - [F,L]
+RewriteRule \.md$ - [F,L]
+
+# 1. 退避・非公開化した記事へは HTTP 410 (Gone) を返しインデックス削除を促進
+# BEGIN_CMS_410_RULES
 RewriteRule ^archives/(442|456|462|466|506|680)/?$ - [G,L]
+# END_CMS_410_RULES
 
 # 2. 旧WordPressの不要URL（/feed、/archives/tag/、著者ページ、旧プライバシーポリシーURL等）を301統合
 RewriteRule ^feed/?$ / [R=301,L]
@@ -14,7 +21,7 @@ RewriteRule ^archives/tag/.*$ / [R=301,L]
 RewriteRule ^author/.*$ /profile [R=301,L]
 RewriteRule ^privacy-policy/?$ /privacy [R=301,L]
 
-# 3. 旧サイトマップからAstroの新サイトマップへ301転送
+# 3. 旧サイトマップから新サイトマップへ301転送
 RewriteRule ^wp-sitemap.*\.xml$ /sitemap-index.xml [R=301,L]
 
 # 4. 末尾スラッシュの正規化（実在するディレクトリ以外で末尾 / が付いた場合は除去）
@@ -29,3 +36,20 @@ RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+)$ $1.html [L]
 
 ErrorDocument 404 /404.html
+
+# 6. CMS更新後のブラウザキャッシュ残存対策（HTML / XML / JSON / PHP は常に最新を取得）
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm|xml|json|php)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/json "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 0 seconds"
+  ExpiresByType text/xml "access plus 0 seconds"
+</IfModule>
