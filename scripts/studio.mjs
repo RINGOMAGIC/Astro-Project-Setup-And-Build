@@ -221,18 +221,19 @@ function renderStudioHtml() {
   <title>ASKD Local Publisher | 記事管理・ワンクリック本番公開コンソール</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-dark: #0f172a;
-      --surface-muted: #f8fafc;
-      --border: #cbd5e1;
-      --text: #1e293b;
-      --text-muted: #475569;
-      --accent: #1a365d;
-      --accent-hover: #2b6cb0;
-      --success: #059669;
+      color-scheme: light;
+      --bg: #e7e7e7;
+      --surface: #f3f3f1;
+      --surface-dark: #3f3f3e;
+      --surface-muted: #d1d0cd;
+      --border: #787774;
+      --text: #242423;
+      --text-muted: #4a4a48;
+      --accent: #3f3f3e;
+      --accent-hover: #242423;
+      --success: #047857;
       --success-bg: #ecfdf5;
-      --warn: #d97706;
+      --warn: #b45309;
       --warn-bg: #fffbeb;
       --danger: #dc2626;
       --danger-bg: #fef2f2;

@@ -244,6 +244,7 @@ export async function runDeploy(options = {}, onLog = () => {}) {
   const remoteScriptLines = [
     'set -eu',
     `cd "${remoteDir}"`,
+    'rm -rf _astro',
     'tar -xzf deploy-code.tar.gz',
     'rm -f deploy-code.tar.gz deploy-code.zip',
     'if command -v php >/dev/null 2>&1; then',

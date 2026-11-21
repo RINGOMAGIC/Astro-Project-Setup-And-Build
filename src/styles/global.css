@@ -1,15 +1,19 @@
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #f8fafc;
-  --color-surface-muted: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-text: #1e293b;
-  --color-text-muted: #475569;
-  --color-accent: #1a365d;
-  --color-accent-light: #2b6cb0;
-  --color-accent-bg: #ebf4ff;
+  color-scheme: light;
+  /* 添付3色パレット: 左 #E7E7E7 (ベース背景) / 中央 #3F3F3E (メインチャコール) / 右 #D1D0CD (ウォームグレージュ) */
+  --color-bg: #e7e7e7;
+  --color-card: #f3f3f1;
+  --color-surface: #d1d0cd;
+  --color-surface-muted: #dcdbd8;
+  --color-border: #b8b7b3;
+  --color-border-strong: #6e6d6a;
+  --color-text: #242423;
+  --color-text-muted: #4a4a48;
+  --color-accent: #3f3f3e;
+  --color-accent-light: #575755;
+  --color-accent-bg: #d1d0cd;
   --max-width-container: 1040px;
-  --max-width-content: 780px;
+  --max-width-content: 820px;
   --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
@@ -38,14 +42,15 @@ body {
 }
 
 a {
-  color: var(--color-accent-light);
+  color: var(--color-accent);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 a:hover {
-  color: var(--color-accent);
+  color: #000000;
 }
 
 img {
@@ -61,10 +66,11 @@ img {
   padding: 0 1.25rem;
 }
 
-/* Header */
+/* Header — 中央パレット色 (#3F3F3E) をベースにした引き締まったヘッダー */
 .site-header {
-  background-color: var(--color-bg);
-  border-bottom: 2px solid var(--color-accent);
+  background-color: var(--color-accent);
+  color: #e7e7e7;
+  border-bottom: 3px solid #242423;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -84,13 +90,13 @@ img {
 .site-logo {
   font-size: 1.35rem;
   font-weight: 700;
-  color: var(--color-accent);
+  color: #f3f3f1;
   text-decoration: none;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .site-logo:hover {
-  color: var(--color-accent-light);
+  color: #d1d0cd;
 }
 
 .site-nav {
@@ -101,17 +107,17 @@ img {
 }
 
 .site-nav a {
-  color: var(--color-text);
+  color: #e7e7e7;
   text-decoration: none;
   font-size: 0.92rem;
   font-weight: 600;
-  padding: 0.25rem 0;
+  padding: 0.25rem 0.15rem;
   border-bottom: 2px solid transparent;
 }
 
 .site-nav a:hover {
-  color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
+  color: #ffffff;
+  border-bottom-color: #d1d0cd;
 }
 
 /* Main Content */
@@ -121,11 +127,11 @@ img {
   padding-bottom: 4rem;
 }
 
-/* Hero Section (Top Page) */
+/* Hero Section (Top Page) — 右パレット色 (#D1D0CD) と中央チャコール (#3F3F3E) のコントラスト */
 .hero-section {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-left: 5px solid var(--color-accent);
+  border: 1px solid var(--color-border-strong);
+  border-left: 6px solid var(--color-accent);
   border-radius: 6px;
   padding: 2rem 2.25rem;
   margin-bottom: 2.5rem;
@@ -135,23 +141,24 @@ img {
   display: inline-block;
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--color-accent);
-  background-color: var(--color-accent-bg);
-  padding: 0.2rem 0.65rem;
+  color: #f3f3f1;
+  background-color: var(--color-accent);
+  padding: 0.22rem 0.7rem;
   border-radius: 4px;
   margin-bottom: 0.75rem;
+  letter-spacing: 0.03em;
 }
 
 .hero-section h1 {
   font-size: clamp(1.35rem, 1.15rem + 1vw, 1.65rem);
   line-height: 1.45;
-  color: var(--color-accent);
+  color: var(--color-text);
   margin: 0 0 0.85rem 0;
 }
 
 .hero-section p {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font-size: 0.98rem;
 }
 
@@ -159,7 +166,7 @@ img {
 .section-heading {
   font-size: 1.35rem;
   color: var(--color-accent);
-  border-bottom: 2px solid var(--color-border);
+  border-bottom: 2px solid var(--color-accent);
   padding-bottom: 0.5rem;
   margin: 2.5rem 0 1.25rem 0;
   display: flex;
@@ -175,8 +182,8 @@ img {
 }
 
 .tool-card {
-  background-color: var(--color-bg);
-  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 1.35rem 1.5rem;
   text-decoration: none;
@@ -184,12 +191,13 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .tool-card:hover {
   border-color: var(--color-accent);
-  box-shadow: 0 4px 12px rgba(26, 54, 93, 0.08);
+  background-color: #fafaf9;
+  box-shadow: 0 6px 16px rgba(63, 63, 62, 0.14);
 }
 
 .tool-card-badge {
@@ -198,7 +206,8 @@ img {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--color-accent);
-  background-color: var(--color-accent-bg);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   padding: 0.15rem 0.55rem;
   border-radius: 3px;
   margin-bottom: 0.6rem;
@@ -206,7 +215,7 @@ img {
 
 .tool-card h3 {
   font-size: 1.08rem;
-  color: var(--color-accent);
+  color: var(--color-text);
   margin: 0 0 0.5rem 0;
   line-height: 1.45;
 }
@@ -221,7 +230,7 @@ img {
 .tool-card-link {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--color-accent-light);
+  color: var(--color-accent);
 }
 
 /* Category Tabs / Cards */
@@ -234,29 +243,31 @@ img {
 
 .category-nav-card {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 1.15rem 1.25rem;
   text-decoration: none;
   color: var(--color-text);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .category-nav-card:hover {
   border-color: var(--color-accent);
-  background-color: var(--color-accent-bg);
+  background-color: var(--color-accent);
+  color: #f3f3f1;
 }
 
 .category-nav-card strong {
   display: block;
-  color: var(--color-accent);
+  color: inherit;
   font-size: 1.02rem;
   margin-bottom: 0.25rem;
 }
 
 .category-nav-card span {
   font-size: 0.85rem;
-  color: var(--color-text-muted);
+  color: inherit;
+  opacity: 0.88;
 }
 
 /* Post List */
@@ -267,15 +278,18 @@ img {
 }
 
 .post-card {
-  background-color: var(--color-bg);
-  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border-strong);
+  border-left: 4px solid var(--color-accent);
   border-radius: 6px;
   padding: 1.5rem;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .post-card:hover {
-  border-color: var(--color-accent);
+  border-color: #242423;
+  background-color: #fafaf9;
+  box-shadow: 0 4px 12px rgba(63, 63, 62, 0.1);
 }
 
 .post-card-meta {
@@ -291,7 +305,7 @@ img {
 .category-badge {
   display: inline-block;
   background-color: var(--color-accent);
-  color: #ffffff;
+  color: #f3f3f1;
   font-size: 0.78rem;
   font-weight: 600;
   padding: 0.2rem 0.65rem;
@@ -300,7 +314,7 @@ img {
 }
 
 .category-badge:hover {
-  background-color: var(--color-accent-light);
+  background-color: #242423;
   color: #ffffff;
 }
 
@@ -316,7 +330,7 @@ img {
 }
 
 .post-card-title a:hover {
-  color: var(--color-accent-light);
+  color: var(--color-accent);
   text-decoration: underline;
 }
 
@@ -327,17 +341,22 @@ img {
   line-height: 1.7;
 }
 
-/* Single Article & Static Page Layout (780px max width for comfortable long-form reading) */
+/* Single Article & Static Page Layout */
 .post-article,
 .page-article {
   max-width: var(--max-width-content);
   margin: 0 auto;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 2.5rem 2.75rem;
+  box-shadow: 0 2px 8px rgba(63, 63, 62, 0.05);
 }
 
 .post-header,
 .page-header {
   margin-bottom: 2.25rem;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 2px solid var(--color-surface);
   padding-bottom: 1.5rem;
 }
 
@@ -382,8 +401,8 @@ img {
 .page-body h2 {
   font-size: 1.42rem;
   line-height: 1.45;
-  color: var(--color-accent);
-  border-left: 5px solid var(--color-accent);
+  color: var(--color-text);
+  border-left: 6px solid var(--color-accent);
   background-color: var(--color-surface);
   padding: 0.65rem 1rem;
   margin: 2.75rem 0 1.25rem 0;
@@ -394,8 +413,8 @@ img {
 .page-body h3 {
   font-size: 1.18rem;
   line-height: 1.5;
-  color: var(--color-accent);
-  border-bottom: 2px solid var(--color-border);
+  color: var(--color-text);
+  border-bottom: 2px solid var(--color-surface);
   padding-bottom: 0.35rem;
   margin: 2.25rem 0 1rem 0;
 }
@@ -427,7 +446,7 @@ img {
   padding: 1.1rem 1.35rem;
   background-color: var(--color-surface);
   border-left: 4px solid var(--color-accent);
-  color: var(--color-text-muted);
+  color: var(--color-text);
   border-radius: 0 4px 4px 0;
 }
 
@@ -442,14 +461,16 @@ img {
   font-family: var(--font-mono);
   font-size: 0.9em;
   background-color: var(--color-surface-muted);
-  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--color-border);
+  padding: 0.12rem 0.4rem;
   border-radius: 3px;
 }
 
 .post-body pre,
 .page-body pre {
-  background-color: #0f172a;
-  color: #f8fafc;
+  background-color: #2b2b2a;
+  color: #e7e7e7;
+  border: 1px solid var(--color-accent);
   padding: 1.25rem;
   border-radius: 6px;
   overflow-x: auto;
@@ -460,12 +481,13 @@ img {
 .post-body pre code,
 .page-body pre code {
   background-color: transparent;
+  border: none;
   padding: 0;
   color: inherit;
   font-size: 0.88rem;
 }
 
-/* Tables (with horizontal scroll support on small screens) */
+/* Tables */
 .table-scroll,
 .post-body table,
 .page-body table {
@@ -486,7 +508,7 @@ img {
 .post-body td,
 .page-body th,
 .page-body td {
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   padding: 0.7rem 0.9rem;
   text-align: left;
   vertical-align: top;
@@ -495,7 +517,7 @@ img {
 .post-body th,
 .page-body th {
   background-color: var(--color-surface);
-  color: var(--color-accent);
+  color: var(--color-text);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -503,8 +525,8 @@ img {
 /* Converted Cocoon Box / Callout / Blogcard Styles */
 .info-box {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-left: 4px solid var(--color-accent);
+  border: 1px solid var(--color-border-strong);
+  border-left: 5px solid var(--color-accent);
   border-radius: 4px;
   padding: 1.15rem 1.35rem;
   margin: 1.5rem 0;
@@ -512,13 +534,13 @@ img {
 
 .info-box-title {
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-text);
   margin-bottom: 0.5rem;
 }
 
 .chat-box {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 1rem 1.25rem;
   margin: 1.25rem 0;
@@ -527,24 +549,25 @@ img {
 .chat-name {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-text);
   margin-bottom: 0.35rem;
 }
 
 .blogcard-link {
   display: block;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 0.9rem 1.15rem;
   margin: 1.25rem 0;
   font-weight: 600;
   text-decoration: none;
+  color: var(--color-text);
 }
 
 .blogcard-link:hover {
   border-color: var(--color-accent);
-  background-color: var(--color-accent-bg);
+  background-color: var(--color-surface-muted);
 }
 
 /* Author Box */
@@ -552,13 +575,14 @@ img {
   margin-top: 3.5rem;
   padding: 1.5rem 1.75rem;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
+  border-left: 5px solid var(--color-accent);
   border-radius: 6px;
 }
 
 .author-box h2 {
   font-size: 1.05rem;
-  color: var(--color-accent);
+  color: var(--color-text);
   margin: 0 0 0.75rem 0;
 }
 
@@ -572,10 +596,10 @@ img {
   margin-bottom: 0;
 }
 
-/* Footer */
+/* Footer — 右パレット色 (#D1D0CD) と中央チャコール (#3F3F3E) で構成 */
 .site-footer {
   background-color: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  border-top: 2px solid var(--color-accent);
   padding: 2.5rem 0;
   margin-top: auto;
 }
@@ -587,7 +611,7 @@ img {
 }
 
 .footer-brand strong {
-  color: var(--color-accent);
+  color: var(--color-text);
   font-size: 1.1rem;
 }
 
@@ -605,12 +629,13 @@ img {
 }
 
 .footer-links a {
-  color: var(--color-text-muted);
+  color: var(--color-text);
+  font-weight: 600;
   text-decoration: none;
 }
 
 .footer-links a:hover {
-  color: var(--color-accent);
+  color: #000000;
   text-decoration: underline;
 }
 
@@ -623,7 +648,7 @@ img {
 /* Contact box */
 .contact-box {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 1.75rem;
   margin: 1.5rem 0;
@@ -632,17 +657,33 @@ img {
 .btn-primary {
   display: inline-block;
   background-color: var(--color-accent);
-  color: #ffffff;
+  color: #f3f3f1;
   font-weight: 600;
   padding: 0.75rem 1.5rem;
   border-radius: 4px;
+  border: 1px solid #242423;
   text-decoration: none;
   margin-top: 0.75rem;
 }
 
 .btn-primary:hover {
-  background-color: var(--color-accent-light);
+  background-color: #242423;
   color: #ffffff;
+}
+
+/* Windows High Contrast / Forced Colors Mode Accessibility Fallback */
+@media (forced-colors: active) {
+  .tool-card,
+  .post-card,
+  .category-nav-card,
+  .hero-section,
+  .info-box,
+  .author-box,
+  .contact-box,
+  .category-badge,
+  .btn-primary {
+    border: 1px solid CanvasText;
+  }
 }
 
 /* Responsive (Mobile Optimization) */
@@ -675,6 +716,11 @@ img {
 
   .hero-section h1 {
     font-size: 1.35rem;
+  }
+
+  .post-article,
+  .page-article {
+    padding: 1.35rem 1.15rem;
   }
 
   .post-header h1,
@@ -728,6 +774,9 @@ img {
     width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
   }
 
   a {

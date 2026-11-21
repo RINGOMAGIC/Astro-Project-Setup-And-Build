@@ -803,6 +803,9 @@ function cms_detect_css_href()
 {
     $cssFiles = @glob(CMS_ROOT_DIR . '/_astro/*.css');
     if (is_array($cssFiles) && !empty($cssFiles)) {
+        usort($cssFiles, function ($a, $b) {
+            return @filemtime($b) - @filemtime($a);
+        });
         return '/_astro/' . basename($cssFiles[0]);
     }
     if (file_exists(CMS_ROOT_DIR . '/index.html')) {
@@ -1513,21 +1516,23 @@ if (!headers_sent()) {
   <title>ASKD AI Report — サーバー管理コンソール (Sakura CMS)</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-muted: #f8fafc;
-      --surface-dark: #0f172a;
-      --border: #cbd5e1;
-      --text: #1e293b;
-      --text-muted: #475569;
-      --accent: #1a365d;
-      --accent-hover: #2b6cb0;
-      --accent-bg: #ebf4ff;
-      --success: #059669;
+      color-scheme: light;
+      /* 3色パレット統一: 左 #E7E7E7 / 中央 #3F3F3E / 右 #D1D0CD */
+      --bg: #e7e7e7;
+      --surface: #f3f3f1;
+      --surface-muted: #d1d0cd;
+      --surface-dark: #3f3f3e;
+      --border: #787774;
+      --text: #242423;
+      --text-muted: #4a4a48;
+      --accent: #3f3f3e;
+      --accent-hover: #242423;
+      --accent-bg: #d1d0cd;
+      --success: #047857;
       --success-bg: #ecfdf5;
-      --warn: #d97706;
+      --warn: #b45309;
       --warn-bg: #fffbeb;
-      --danger: #dc2626;
+      --danger: #b91c1c;
       --danger-bg: #fef2f2;
       --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
