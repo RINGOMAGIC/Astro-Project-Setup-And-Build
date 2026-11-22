@@ -876,7 +876,7 @@ function cms_render_base_layout($params)
         . cms_escape_html($canonicalUrl)
         . '"><meta property="og:image" content="'
         . cms_escape_html($ogImageUrl)
-        . '"><meta name="twitter:card" content="summary_large_image"><!-- Google AdSense --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4391113562228146" crossorigin="anonymous"></script><link rel="stylesheet" href="'
+        . '"><meta name="twitter:card" content="summary_large_image"><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-T0KBX75SPV"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag(\'js\', new Date());gtag(\'config\', \'G-T0KBX75SPV\');</script><!-- Google AdSense --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4391113562228146" crossorigin="anonymous"></script><link rel="stylesheet" href="'
         . cms_escape_html($cssHref)
         . '">'
         . $headExtra

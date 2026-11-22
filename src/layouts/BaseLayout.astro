@@ -38,6 +38,21 @@ const pageTitle = title === 'ASKD AI Report' ? `${title}｜自律決済と次世
     <meta property="og:image" content={new URL(ogImage, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- Google tag (gtag.js) -->
+    <script
+      is:inline
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-T0KBX75SPV"
+    ></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-T0KBX75SPV');
+    </script>
+
     <!-- Google AdSense -->
     <script
       is:inline
