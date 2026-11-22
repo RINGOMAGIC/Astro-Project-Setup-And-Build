@@ -21,9 +21,75 @@ import { loadSakuraConfig } from './setup-ssh.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
+const SRC_BLOG_DIR = path.join(ROOT_DIR, 'src', 'content', 'blog');
 const DIST_ARCHIVES_DIR = path.join(ROOT_DIR, 'dist', 'archives');
 const CODE_ZIP_PATH = path.join(ROOT_DIR, 'deploy-code.zip');
 const CODE_TAR_GZ_PATH = path.join(ROOT_DIR, 'deploy-code.tar.gz');
+
+/**
+ * サーバー上の sakura-cms.php で新規作成された記事や画像があれば、
+ * ローカルビルド前に src/content/blog/ および public/images/posts/ へ自動逆同期する
+ */
+async function syncFromRemoteCms(siteUrl) {
+  const syncedPosts = [];
+  try {
+    const res = await fetch(`${siteUrl}/sakura-cms.php?api=state`, {
+      method: 'GET',
+      headers: { 'Cache-Control': 'no-cache', 'User-Agent': 'ASKD-Local-Publisher/1.0' },
+    });
+    if (!res.ok) return syncedPosts;
+    const data = await res.json();
+    if (!data || !data.ok || !Array.isArray(data.posts)) return syncedPosts;
+
+    fs.mkdirSync(SRC_BLOG_DIR, { recursive: true });
+    for (const p of data.posts) {
+      const postId = String(p.postId || '').trim();
+      if (!postId) continue;
+      const localMdPath = path.join(SRC_BLOG_DIR, `post-${postId}.md`);
+      if (!fs.existsSync(localMdPath)) {
+        const lines = [
+          '---',
+          `postId: ${JSON.stringify(postId)}`,
+          `title: ${JSON.stringify(String(p.title || ''))}`,
+          `description: ${JSON.stringify(String(p.description || ''))}`,
+          `pubDate: ${p.pubDate || new Date().toISOString().slice(0, 10)}`,
+        ];
+        if (p.updatedDate && p.updatedDate !== p.pubDate) {
+          lines.push(`updatedDate: ${p.updatedDate}`);
+        }
+        lines.push(`category: ${JSON.stringify(p.category || 'dx-practice')}`);
+        if (p.heroImage) {
+          lines.push(`heroImage: ${JSON.stringify(p.heroImage)}`);
+        }
+        lines.push(`draft: ${Boolean(p.draft)}`);
+        lines.push('---');
+        const mdContent = `${lines.join('\n')}\n\n${String(p.body || '').trim()}\n`;
+        fs.writeFileSync(localMdPath, mdContent, 'utf-8');
+        syncedPosts.push(postId);
+
+        // アップロード画像もローカルになければダウンロード
+        if (p.heroImage && p.heroImage.startsWith('/images/posts/')) {
+          const localImgPath = path.join(ROOT_DIR, 'public', p.heroImage);
+          if (!fs.existsSync(localImgPath)) {
+            try {
+              const imgRes = await fetch(`${siteUrl}${p.heroImage}`);
+              if (imgRes.ok) {
+                fs.mkdirSync(path.dirname(localImgPath), { recursive: true });
+                const buf = Buffer.from(await imgRes.arrayBuffer());
+                fs.writeFileSync(localImgPath, buf);
+              }
+            } catch {
+              // ignore image fetch failure
+            }
+          }
+        }
+      }
+    }
+  } catch {
+    // ignore if remote CMS is not yet reachable
+  }
+  return syncedPosts;
+}
 
 function execCmd(command, args, options = {}) {
   const res = spawnSync(command, args, {
@@ -136,9 +202,10 @@ export async function runDeploy(options = {}, onLog = () => {}) {
   }
 
   // =========================================================================
-  // Step 1: npm run package (安全ゲート: 失敗時は即座に中断)
+  // Step 1: サーバーCMS記事の逆同期 ＆ npm run package (安全ゲート: 失敗時は即座に中断)
   // =========================================================================
   recordStep(1, '静的ビルド＆パッケージ生成 (npm run package)', 'running');
+  const syncedFromRemote = await syncFromRemoteCms(config.siteUrl);
   const pkgRes =
     process.platform === 'win32'
       ? execCmd('cmd.exe', ['/d', '/s', '/c', 'npm.cmd run package'], { timeout: 180000 })
