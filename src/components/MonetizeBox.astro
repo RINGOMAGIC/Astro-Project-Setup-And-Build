@@ -37,7 +37,7 @@ const isTemplatePending = item.template.url.startsWith('#pending-');
             公式比較・資料請求窓口（公開準備中）
           </span>
         ) : (
-          <a href={item.asp.url} target="_blank" rel="noopener" class="monetize-btn-active">
+          <a href={item.asp.url} target="_blank" rel="noopener noreferrer" class="monetize-btn-active">
             公式比較・資料請求ページを見る &rarr;
           </a>
         )}
@@ -60,7 +60,7 @@ const isTemplatePending = item.template.url.startsWith('#pending-');
             実務ひな形・テンプレート詳細（公開準備中）
           </span>
         ) : (
-          <a href={item.template.url} target="_blank" rel="noopener" class="monetize-btn-active">
+          <a href={item.template.url} target="_blank" rel="noopener noreferrer" class="monetize-btn-active">
             実務ひな形・テンプレートを見る &rarr;
           </a>
         )}

@@ -34,7 +34,7 @@
       "badge": "規程ひな形・運用チェック表",
       "title": "社内生成AI利用＆情報セキュリティ基本規程・運用チェックリスト実務ひな形一式（note頒布）",
       "description": "シャドーAI防止、機密区分ルール、物理セキュリティキー管理台帳、インシデント連絡網を自社用に即編集して使える規程パッケージです。",
-      "url": "#pending-note-gov"
+      "url": "https://note.com/ringomagic/n/nf326c514eb49"
     }
   },
   "dx-practice": {
@@ -59,6 +59,6 @@
   "templates-portal": {
     "title": "社内AI利用規程・セキュリティ点検・投資稟議ひな形集（note頒布ポータル）",
     "description": "中小企業のひとり情シスや管理部門がそのままWord/Excel等で自社用に編集して使える、生成AI利用規程・SCS対応セキュリティ点検表・設備/IT投資稟議シートの実務文書パッケージ一覧です。",
-    "url": "#pending-note-portal"
+    "url": "https://note.com/ringomagic/n/n8ae9915f538e"
   }
 }

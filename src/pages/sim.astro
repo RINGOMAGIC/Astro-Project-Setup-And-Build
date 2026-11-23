@@ -92,7 +92,7 @@ const isPortalPending = portalInfo.url.startsWith('#pending-');
                         実務ひな形パッケージ（公開準備中）
                       </span>
                     ) : (
-                      <a href={item.template.url} target="_blank" rel="noopener" class="monetize-btn-active">
+                      <a href={item.template.url} target="_blank" rel="noopener noreferrer" class="monetize-btn-active">
                         ひな形詳細を見る（note） &rarr;
                       </a>
                     )}
@@ -109,7 +109,7 @@ const isPortalPending = portalInfo.url.startsWith('#pending-');
                 : '※各ひな形は自社環境に合わせて自由に改変・社内利用いただけます。'}
             </span>
             {!isPortalPending && (
-              <a href={portalInfo.url} target="_blank" rel="noopener">
+              <a href={portalInfo.url} target="_blank" rel="noopener noreferrer">
                 note頒布ポータル一覧を開く &rarr;
               </a>
             )}
