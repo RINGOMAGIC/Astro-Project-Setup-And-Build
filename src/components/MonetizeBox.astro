@@ -1,14 +1,36 @@
 ---
 import monetizeData from '../data/monetize-links.json';
 
+interface LinkItem {
+  badge: string;
+  title: string;
+  description: string;
+  url: string;
+  a8Html?: string;
+}
+
+interface CategoryMonetize {
+  categoryLabel: string;
+  simulatorTitle: string;
+  simulatorShortTitle: string;
+  simulatorDesc: string;
+  simulatorUrl: string;
+  asp: LinkItem;
+  template: LinkItem;
+}
+
 interface Props {
   category: 'tech-infra' | 'business-governance' | 'dx-practice';
 }
 
 const { category } = Astro.props;
-const item = monetizeData[category];
-const isAspPending = item.asp.url.startsWith('#pending-');
-const isTemplatePending = item.template.url.startsWith('#pending-');
+const item = monetizeData[category] as CategoryMonetize;
+
+const aspA8Html = typeof item.asp.a8Html === 'string' ? item.asp.a8Html : '';
+const tplA8Html = typeof item.template.a8Html === 'string' ? item.template.a8Html : '';
+
+const isAspPending = !aspA8Html.trim() && item.asp.url.startsWith('#pending-');
+const isTemplatePending = !tplA8Html.trim() && item.template.url.startsWith('#pending-');
 ---
 
 <aside class="monetize-dark-box" aria-label="実務検討リソース・関連資料">
@@ -26,13 +48,19 @@ const isTemplatePending = item.template.url.startsWith('#pending-');
       <div>
         <div class="monetize-card-meta">
           <span class="monetize-type-badge">{item.asp.badge}</span>
-          {isAspPending && <span class="monetize-pending-badge">準備中（近日公開）</span>}
+          {isAspPending ? (
+            <span class="monetize-pending-badge">準備中（近日公開）</span>
+          ) : (
+            <span class="monetize-pr-badge">PR</span>
+          )}
         </div>
         <h3>{item.asp.title}</h3>
         <p>{item.asp.description}</p>
       </div>
       <div class="monetize-card-action">
-        {isAspPending ? (
+        {aspA8Html.trim() ? (
+          <div class="a8-link-wrap" set:html={aspA8Html} />
+        ) : isAspPending ? (
           <span class="monetize-btn-disabled" aria-disabled="true">
             公式比較・資料請求窓口（公開準備中）
           </span>
@@ -50,12 +78,15 @@ const isTemplatePending = item.template.url.startsWith('#pending-');
         <div class="monetize-card-meta">
           <span class="monetize-type-badge">{item.template.badge}</span>
           {isTemplatePending && <span class="monetize-pending-badge">準備中（近日公開）</span>}
+          {!isTemplatePending && tplA8Html.trim() && <span class="monetize-pr-badge">PR</span>}
         </div>
         <h3>{item.template.title}</h3>
         <p>{item.template.description}</p>
       </div>
       <div class="monetize-card-action">
-        {isTemplatePending ? (
+        {tplA8Html.trim() ? (
+          <div class="a8-link-wrap" set:html={tplA8Html} />
+        ) : isTemplatePending ? (
           <span class="monetize-btn-disabled" aria-disabled="true">
             実務ひな形・テンプレート詳細（公開準備中）
           </span>

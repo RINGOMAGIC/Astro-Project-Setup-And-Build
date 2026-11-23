@@ -6,10 +6,11 @@
     "simulatorDesc": "利用人数、1人あたり月額SaaS単価、容量追加オプション費と、比較対象の国産サーバー/VPS月額や買い切りNAS・PC初期費用をスライダー操作し、5年間の累積支払額・損益分岐月数・コスト削減額をリアルタイム可視化します。",
     "simulatorUrl": "/sim/cloud-tco",
     "asp": {
-      "badge": "インフラ構成・公式比較",
-      "title": "試算条件を満たす国産法人サーバー・VPS／業務PC構成の公式比較・資料請求",
-      "description": "月額課金の肥大化を抑え、社内データの主権と長期コスト安定性を両立する法人向けサーバー・VPS・オンプレミス構成の仕様比較と資料請求窓口です。",
-      "url": "#pending-asp-infra"
+      "badge": "国産高速サーバー・公式",
+      "title": "国産高速レンタルサーバー『エックスサーバー』（法人・独自ドメイン運用基盤）",
+      "description": "国内シェアトップクラスの高速サーバー環境と無料独自SSL・自動バックアップを標準搭載。高速な静的Webサイト配信や中小企業の独自ドメイン・メール運用基盤として、高い安定性と長期コストパフォーマンスを備えています。",
+      "url": "https://px.a8.net/svt/ejp?a8mat=3Z2OIB+BZNB4Q+CO4+6LWTE",
+      "a8Html": "<a href=\"https://px.a8.net/svt/ejp?a8mat=3Z2OIB+BZNB4Q+CO4+6LWTE\" rel=\"nofollow\">https://www.xserver.ne.jp/lp/service01/</a>\n<img border=\"0\" width=\"1\" height=\"1\" src=\"https://www12.a8.net/0.gif?a8mat=3Z2OIB+BZNB4Q+CO4+6LWTE\" alt=\"\">"
     },
     "template": {
       "badge": "実務ひな形・チェックリスト",
