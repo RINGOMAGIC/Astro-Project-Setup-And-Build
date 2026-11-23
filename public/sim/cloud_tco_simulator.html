@@ -410,10 +410,17 @@
       const el = (id) => document.getElementById(id);
       const inputs = ['userCount', 'saasPerUser', 'cloudExtra', 'initialHw', 'vpsMonthly'];
 
+      let lastSentHeight = 0;
+      let lastWidth = window.innerWidth;
+
       function notifyHeight() {
         if (window.parent && window.parent !== window) {
-          const h = document.documentElement.scrollHeight;
-          window.parent.postMessage({ type: 'askd-sim-resize', id: 'cloud-tco', height: h }, '*');
+          const formEl = el('tcoForm');
+          const contentHeight = formEl ? Math.ceil(formEl.getBoundingClientRect().height + 44) : document.body.offsetHeight;
+          if (Math.abs(contentHeight - lastSentHeight) > 2) {
+            lastSentHeight = contentHeight;
+            window.parent.postMessage({ type: 'askd-sim-resize', id: 'cloud-tco', height: contentHeight }, '*');
+          }
         }
       }
 
@@ -509,7 +516,12 @@
       });
 
       window.addEventListener('load', recalc);
-      window.addEventListener('resize', notifyHeight);
+      window.addEventListener('resize', () => {
+        if (window.innerWidth !== lastWidth) {
+          lastWidth = window.innerWidth;
+          notifyHeight();
+        }
+      });
     })();
   </script>
 </body>

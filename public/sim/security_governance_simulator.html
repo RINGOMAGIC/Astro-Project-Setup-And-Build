@@ -412,13 +412,21 @@
         },
       ];
 
+      let lastSentHeight = 0;
+      let lastWidth = window.innerWidth;
+
       function notifyHeight() {
         if (window.parent && window.parent !== window) {
-          window.parent.postMessage({
-            type: 'askd-sim-resize',
-            id: 'security-governance',
-            height: document.documentElement.scrollHeight,
-          }, '*');
+          const formEl = el('secForm');
+          const contentHeight = formEl ? Math.ceil(formEl.getBoundingClientRect().height + 44) : document.body.offsetHeight;
+          if (Math.abs(contentHeight - lastSentHeight) > 2) {
+            lastSentHeight = contentHeight;
+            window.parent.postMessage({
+              type: 'askd-sim-resize',
+              id: 'security-governance',
+              height: contentHeight,
+            }, '*');
+          }
         }
       }
 
@@ -500,7 +508,12 @@
       });
 
       window.addEventListener('load', recalc);
-      window.addEventListener('resize', notifyHeight);
+      window.addEventListener('resize', () => {
+        if (window.innerWidth !== lastWidth) {
+          lastWidth = window.innerWidth;
+          notifyHeight();
+        }
+      });
     })();
   </script>
 </body>
