@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="text-scale" content="scale">
+  <title>クラウド容量課金 vs 国産サーバー・買い切り基盤 5年TCO比較シミュレーター</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --brand-color: #3f3f3e;
+      --bg-canvas: #ffffff;
+      --bg-panel: #f6f6f4;
+      --bg-highlight: #eae9e5;
+      --border: #b8b7b3;
+      --border-strong: #6e6d6a;
+      --text: #242423;
+      --text-muted: #4a4a48;
+      --cloud-color: #7c2d12;
+      --cloud-bg: #fff7ed;
+      --hybrid-color: #1e3a2f;
+      --hybrid-bg: #ecfdf5;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.25rem;
+      background: var(--bg-canvas);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      accent-color: var(--brand-color);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    fieldset {
+      border: none;
+      margin: 0 0 1.1rem 0;
+      padding: 0;
+    }
+
+    legend {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--brand-color);
+      border-bottom: 2px solid var(--brand-color);
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.95rem;
+      width: 100%;
+    }
+
+    .control-group {
+      margin-bottom: 0.95rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .control-header label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--brand-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 1.75rem;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #242423;
+      outline-offset: 2px;
+    }
+
+    @supports not (accent-color: #3f3f3e) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        width: 100%;
+        height: 8px;
+        background: linear-gradient(to right, var(--brand-color) var(--progress, 50%), #ccc var(--progress, 50%));
+        border-radius: 4px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        background: var(--brand-color);
+        margin-top: -4px;
+      }
+      input[type="range"]::-moz-range-track {
+        width: 100%;
+        height: 8px;
+        background: #ccc;
+        border-radius: 4px;
+      }
+      input[type="range"]::-moz-range-thumb {
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        background: var(--brand-color);
+      }
+    }
+
+    .scale-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--brand-color);
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+    }
+
+    .kpi-card.kpi-saving {
+      border-top-color: var(--hybrid-color);
+      background: var(--hybrid-bg);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .chart-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .chart-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 0 0 0.85rem 0;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .year-row {
+      margin-bottom: 0.75rem;
+    }
+
+    .year-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .bar-track {
+      background: #e7e7e7;
+      border-radius: 4px;
+      height: 0.9rem;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .bar-fill-cloud {
+      background: #787774;
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill-hybrid {
+      background: #242423;
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .verdict-box {
+      background: var(--bg-highlight);
+      border: 1px solid var(--border-strong);
+      border-left: 5px solid var(--brand-color);
+      border-radius: 6px;
+      padding: 0.95rem 1.1rem;
+      font-size: 0.86rem;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-sim {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.5rem 0.95rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-sim:hover {
+      background: var(--bg-highlight);
+    }
+
+    .btn-sim-primary {
+      background: var(--brand-color);
+      color: #ffffff;
+      border-color: #242423;
+    }
+
+    .btn-sim-primary:hover {
+      background: #242423;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #ffffff;
+      }
+      .toolbar-actions {
+        display: none !important;
+      }
+      .panel, .kpi-card, .chart-box, .verdict-box {
+        break-inside: avoid;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <form id="tcoForm" aria-label="5年総コスト比較シミュレーション条件">
+    <div class="sim-grid">
+      <!-- 左パネル: 条件入力 -->
+      <div class="panel">
+        <fieldset>
+          <legend>【A】フルクラウドSaaS・容量課金モデル</legend>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="userCount">① 利用社員数（アカウント数）</label>
+              <span class="control-val" id="valUserCount">30 名</span>
+            </div>
+            <input type="range" id="userCount" name="userCount" min="5" max="150" step="5" value="30">
+            <div class="scale-hints"><span>5名</span><span>150名</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="saasPerUser">② 1人あたり月額SaaS単価（ID・ストレージ等）</label>
+              <span class="control-val" id="valSaasPerUser">2,200 円/月</span>
+            </div>
+            <input type="range" id="saasPerUser" name="saasPerUser" min="800" max="6000" step="200" value="2200">
+            <div class="scale-hints"><span>800円</span><span>6,000円/人</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="cloudExtra">③ 容量追加・アドオン・AIオプション月額（全社計）</label>
+              <span class="control-val" id="valCloudExtra">25,000 円/月</span>
+            </div>
+            <input type="range" id="cloudExtra" name="cloudExtra" min="0" max="150000" step="5000" value="25000">
+            <div class="scale-hints"><span>0円</span><span>150,000円/月</span></div>
+          </div>
+        </fieldset>
+
+        <fieldset style="margin-bottom:0;">
+          <legend>【B】国産VPS/専用サーバー＋買い切り基盤（ハイブリッド）</legend>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="initialHw">④ 買い切りサーバー・NAS・初期構築費</label>
+              <span class="control-val" id="valInitialHw">450,000 円</span>
+            </div>
+            <input type="range" id="initialHw" name="initialHw" min="0" max="2000000" step="50000" value="450000">
+            <div class="scale-hints"><span>0円（既存PC転用）</span><span>200万円</span></div>
+          </div>
+
+          <div class="control-group" style="margin-bottom:0;">
+            <div class="control-header">
+              <label for="vpsMonthly">⑤ 国産VPS・バックアップ回線・従量API月額</label>
+              <span class="control-val" id="valVpsMonthly">15,000 円/月</span>
+            </div>
+            <input type="range" id="vpsMonthly" name="vpsMonthly" min="2000" max="80000" step="2000" value="15000">
+            <div class="scale-hints"><span>2,000円</span><span>80,000円/月</span></div>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- 右パネル: 試算結果・5年推移 -->
+      <div class="panel">
+        <div class="kpi-grid" role="status" aria-live="polite">
+          <div class="kpi-card">
+            <span class="kpi-label">【A】クラウド 5年総支払額</span>
+            <div class="kpi-num" id="kpiCloud5Y">5,460,000 円</div>
+            <div class="kpi-sub" id="kpiCloudMonthly">月額計 91,000 円 × 60ヶ月</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">【B】自社・国産基盤 5年総費用</span>
+            <div class="kpi-num" id="kpiHybrid5Y">1,350,000 円</div>
+            <div class="kpi-sub" id="kpiHybridSub">初期 45万円 ＋ 月額 1.5万円</div>
+          </div>
+          <div class="kpi-card kpi-saving">
+            <span class="kpi-label">5年間の累積コスト削減額</span>
+            <div class="kpi-num" id="kpiDiff5Y">+4,110,000 円</div>
+            <div class="kpi-sub" id="kpiPayback">損益分岐点: 6.0 ヶ月目</div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>年次累積コスト推移（1年目〜5年目）</span>
+            <span style="font-size:0.76rem;color:var(--text-muted);">■ グレー: 【A】クラウド累積 ／ ■ 黒: 【B】自社・国産基盤累積</span>
+          </div>
+          <div id="yearlyBars"></div>
+        </div>
+
+        <div class="verdict-box" id="verdictText"></div>
+
+        <div class="toolbar-actions">
+          <button type="button" class="btn-sim" id="btnReset">初期値にリセット</button>
+          <button type="button" class="btn-sim btn-sim-primary" id="btnPrint">🖨️ A4稟議添付用に印刷 / PDF出力</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    (function () {
+      const el = (id) => document.getElementById(id);
+      const inputs = ['userCount', 'saasPerUser', 'cloudExtra', 'initialHw', 'vpsMonthly'];
+
+      function notifyHeight() {
+        if (window.parent && window.parent !== window) {
+          const h = document.documentElement.scrollHeight;
+          window.parent.postMessage({ type: 'askd-sim-resize', id: 'cloud-tco', height: h }, '*');
+        }
+      }
+
+      function recalc() {
+        const users = Number(el('userCount').value);
+        const saasUnit = Number(el('saasPerUser').value);
+        const extra = Number(el('cloudExtra').value);
+        const initHw = Number(el('initialHw').value);
+        const vpsM = Number(el('vpsMonthly').value);
+
+        el('valUserCount').textContent = users.toLocaleString() + ' 名';
+        el('valSaasPerUser').textContent = saasUnit.toLocaleString() + ' 円/月';
+        el('valCloudExtra').textContent = extra.toLocaleString() + ' 円/月';
+        el('valInitialHw').textContent = initHw.toLocaleString() + ' 円';
+        el('valVpsMonthly').textContent = vpsM.toLocaleString() + ' 円/月';
+
+        const cloudMonthly = users * saasUnit + extra;
+        const cloud5Y = cloudMonthly * 60;
+        const hybrid5Y = initHw + vpsM * 60;
+        const saving5Y = cloud5Y - hybrid5Y;
+        const monthlyDiff = cloudMonthly - vpsM;
+        const paybackMonths = monthlyDiff > 0 ? (initHw / monthlyDiff) : -1;
+
+        el('kpiCloud5Y').textContent = cloud5Y.toLocaleString() + ' 円';
+        el('kpiCloudMonthly').textContent = '月額計 ' + cloudMonthly.toLocaleString() + ' 円';
+        el('kpiHybrid5Y').textContent = hybrid5Y.toLocaleString() + ' 円';
+        el('kpiHybridSub').textContent = '初期 ' + (initHw / 10000).toFixed(1) + '万円 ＋ 月額 ' + vpsM.toLocaleString() + '円';
+
+        const sign = saving5Y >= 0 ? '▲ ' : '＋ ';
+        el('kpiDiff5Y').textContent = (saving5Y >= 0 ? '削減 ' : '超過 ') + Math.abs(saving5Y).toLocaleString() + ' 円';
+        el('kpiPayback').textContent = paybackMonths === 0
+          ? '初月からコスト優位（初期投資0円）'
+          : paybackMonths > 0 && paybackMonths <= 60
+            ? '損益分岐点: 約 ' + paybackMonths.toFixed(1) + ' ヶ月目で初期投資回収'
+            : '損益分岐点: 60ヶ月超（クラウド継続が安価）';
+
+        // 1年目〜5年目の棒グラフ描画
+        const maxVal = Math.max(cloud5Y, hybrid5Y, 1);
+        const container = el('yearlyBars');
+        container.innerHTML = '';
+
+        for (let y = 1; y <= 5; y++) {
+          const m = y * 12;
+          const cCum = cloudMonthly * m;
+          const hCum = initHw + vpsM * m;
+          const cPct = Math.min(100, (cCum / maxVal) * 100).toFixed(1);
+          const hPct = Math.min(100, (hCum / maxVal) * 100).toFixed(1);
+
+          const row = document.createElement('div');
+          row.className = 'year-row';
+          row.innerHTML = `
+            <div class="year-label">
+              <span>${y}年目累計 (${m}ヶ月)</span>
+              <span>【A】${(cCum / 10000).toFixed(1)}万円 ／ 【B】${(hCum / 10000).toFixed(1)}万円</span>
+            </div>
+            <div class="bar-pair">
+              <div class="bar-track" title="クラウド累計"><div class="bar-fill-cloud" style="width:${cPct}%"></div></div>
+              <div class="bar-track" title="自社・国産基盤累計"><div class="bar-fill-hybrid" style="width:${hPct}%"></div></div>
+            </div>
+          `;
+          container.appendChild(row);
+        }
+
+        // 稟議用コメント生成
+        const reductionPct = cloud5Y > 0 ? ((saving5Y / cloud5Y) * 100).toFixed(1) : '0.0';
+        if (saving5Y > 0) {
+          el('verdictText').innerHTML = `<strong>【稟議・投資判断サマリー】</strong><br>社員 <strong>${users}名</strong> 規模において、ID課金・容量オプション型のフルクラウド運用（5年総額 ${(cloud5Y / 10000).toFixed(1)}万円）から、国産VPS／オンプレミスOSS（NocoDB・Ubuntu等）を組み合わせたハイブリッド基盤（5年総額 ${(hybrid5Y / 10000).toFixed(1)}万円）へ移行することで、5年間で <strong>${(saving5Y / 10000).toFixed(1)}万円（${reductionPct}%）の固定費削減</strong> が見込まれます。初期構築費は稼働開始から <strong>約${paybackMonths.toFixed(1)}ヶ月</strong> で回収可能です。`;
+        } else {
+          el('verdictText').innerHTML = `<strong>【稟議・投資判断サマリー】</strong><br>現在の試算条件では、小規模利用かつクラウド単価が低く抑えられているため、初期ハードウェア投資を行うよりも現行クラウド契約を維持する方が5年総コストで <strong>${(Math.abs(saving5Y) / 10000).toFixed(1)}万円</strong> 有利です。将来アカウント数が拡大した段階でのハイブリッド移行を推奨します。`;
+        }
+
+        notifyHeight();
+      }
+
+      inputs.forEach((id) => {
+        const input = el(id);
+        input.addEventListener('input', (e) => {
+          const min = Number(e.target.min) || 0;
+          const max = Number(e.target.max) || 100;
+          const val = Number(e.target.value) || 0;
+          e.target.style.setProperty('--progress', `${((val - min) / (max - min)) * 100}%`);
+          recalc();
+        });
+      });
+
+      el('btnReset').addEventListener('click', () => {
+        el('tcoForm').reset();
+        recalc();
+      });
+
+      el('btnPrint').addEventListener('click', () => {
+        window.print();
+      });
+
+      window.addEventListener('load', recalc);
+      window.addEventListener('resize', notifyHeight);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MonetizeBox from '../../components/MonetizeBox.astro';
+---
+
+<BaseLayout
+  title="クラウド容量課金 vs 国産サーバー・買い切り基盤 5年総コスト（TCO）比較シミュレーター"
+  description="利用人数・1人あたり月額SaaS単価・容量追加オプション費と、国産サーバー/VPSや買い切り基盤の5年間累積支払額・損益分岐月数・コスト削減額をリアルタイムに比較試算できる実務シミュレーターです。"
+>
+  <article class="page-article" style="max-width: 980px;">
+    <header class="page-header">
+      <span class="hero-eyebrow">Interactive TCO Simulator｜テクニカル・AI基盤</span>
+      <h1>クラウド容量課金 vs 国産サーバー・買い切り基盤 5年総コスト（TCO）比較シミュレーター</h1>
+      <p style="margin-bottom: 0; color: var(--color-text-muted);">
+        アカウント数比例のクラウドSaaSや容量追加オプションは、初期導入が手軽な反面、3年・5年と経過するにつれて累積固定費が膨張します。自社の社員数・月額単価と、国産VPSや買い切りサーバー・オンプレミスOSS（NocoDB・Ubuntu等）を組み合わせたハイブリッド基盤の<strong>「5年総コスト（TCO）」と「損益分岐月数」</strong>をスライダーで比較検証してください。
+      </p>
+    </header>
+
+    <div class="page-body">
+      <div class="simulator-wrapper" style="margin-bottom: 2rem;">
+        <iframe
+          id="iframe-cloud-tco"
+          title="クラウド容量課金 vs 国産サーバー・買い切り基盤 5年総コスト（TCO）比較シミュレーター"
+          style="width: 100%; min-height: 670px; border: 1px solid var(--color-border-strong); border-radius: 8px; background: #ffffff;"
+          src="/sim/cloud_tco_simulator.html"
+          loading="eager"
+        ></iframe>
+      </div>
+
+      <h2>試算結果を稟議・インフラ設計に活かす3つのチェックポイント</h2>
+      <ul>
+        <li><strong>「全員一律の上位プラン」を見直す：</strong> 全社員に高額なエンタープライズSaaSライセンスを付与するのではなく、コア業務と一般ブラウザ業務をゾーン分離するだけで5年TCOは3〜6割圧縮できます。</li>
+        <li><strong>データ容量課金とAPI従量課金の切り分け：</strong> マニュアルやナレッジDBは定額の国産VPSまたは社内Linuxサーバー（NocoDB等）に置き、LLM推論のみ従量API（月額数百〜数千円）で呼び出す構成が最も高コスパです。</li>
+        <li><strong>関連記事：</strong> 「<a href="/archives/835">【実録】Windows 11非対応PCを捨てないで！古いPCは、情シスのための「最強の実験場」になる</a>」「<a href="/archives/667">【実録・完全手順】オンプレUbuntu＋NocoDB＋Geminiで構築する社内ITナレッジ＆壁打ちAIポータル</a>」もあわせてご参照ください。</li>
+      </ul>
+
+      <MonetizeBox category="tech-infra" />
+    </div>
+  </article>
+
+  <script is:inline>
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'askd-sim-resize' && e.data.id === 'cloud-tco') {
+        var frame = document.getElementById('iframe-cloud-tco');
+        if (frame && e.data.height) {
+          frame.style.height = (Number(e.data.height) + 20) + 'px';
+        }
+      }
+    });
+  </script>
+</BaseLayout>

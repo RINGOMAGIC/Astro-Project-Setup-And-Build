@@ -962,6 +962,7 @@ function renderStudioHtml() {
       html = html.replace(/\`\`\`([a-zA-Z0-9_-]*)\\n([\\s\\S]*?)\`\`\`/g, (_, lang, code) => {
         return '<pre style="background:#0f172a;color:#f8fafc;padding:0.85rem;border-radius:6px;overflow-x:auto;"><code>' + escapeHtml(code) + '</code></pre>';
       });
+      html = html.replace(/\[SIMULATION_CTA:(tech-infra|business-governance|dx-practice)\]/g, '<div style="margin:1rem 0;padding:0.85rem 1rem;background:#d1d0cd;border-left:5px solid #3f3f3e;border-radius:4px;"><strong>📊 [自動変換カード] カテゴリ対応シミュレーター案内枠 ($1)</strong></div>');
       html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
       html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
       html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');

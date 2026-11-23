@@ -1,0 +1,28 @@
+---
+import monetizeData from '../data/monetize-links.json';
+
+interface Props {
+  category: 'tech-infra' | 'business-governance' | 'dx-practice';
+}
+
+const { category } = Astro.props;
+const item = monetizeData[category] || monetizeData['tech-infra'];
+---
+
+<aside class="sim-cta-card" aria-label="関連する実務シミュレーター">
+  <div class="sim-cta-inner">
+    <div class="sim-cta-meta">
+      <span class="sim-cta-badge">インタラクティブ実務試算｜{item.categoryLabel}</span>
+    </div>
+    <h2 class="sim-cta-title">{item.simulatorTitle}</h2>
+    <p class="sim-cta-desc">{item.simulatorDesc}</p>
+    <div class="sim-cta-actions">
+      <a href={item.simulatorUrl} class="btn-primary sim-cta-btn">
+        このテーマの試算シミュレーターを開く &rarr;
+      </a>
+      <a href="/sim" class="sim-cta-sublink">
+        全シミュレーター・実務ひな形一覧（試算・検証ラボ）を見る
+      </a>
+    </div>
+  </div>
+</aside>

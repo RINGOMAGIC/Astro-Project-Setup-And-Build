@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MonetizeBox from '../../components/MonetizeBox.astro';
+---
+
+<BaseLayout
+  title="中小企業セキュリティ対策（SECURITY ACTION / SCS評価対応）・AI統制 優先度＆概算コスト診断"
+  description="特権IDのFIDO2物理キー認証、生成AIの入力学習オフ統制、退職者アカウント棚卸し、3-2-1バックアップとログ保全等のチェック項目から、現在の統制スコア・優先対策事項・最小構成での概算初期／月額コストを算出します。"
+>
+  <article class="page-article" style="max-width: 980px;">
+    <header class="page-header">
+      <span class="hero-eyebrow">Security &amp; AI Governance Diagnosis｜経営・ガバナンス</span>
+      <h1>中小企業セキュリティ対策（SECURITY ACTION / SCS評価対応）・AI統制 優先度＆概算コスト診断</h1>
+      <p style="margin-bottom: 0; color: var(--color-text-muted);">
+        サプライチェーン・サイバーセキュリティ評価制度（SCS評価制度）や取引先の監査要求に対し、高価な月額SaaSを丸抱えで契約する前に<strong>「今どこが穴になっており、買い切り物理キーとOS標準機能・規程整備でどこまで低コストに埋められるか」</strong>を診断します。
+      </p>
+    </header>
+
+    <div class="page-body">
+      <div class="simulator-wrapper" style="margin-bottom: 2rem;">
+        <iframe
+          id="iframe-security-gov"
+          title="中小企業セキュリティ対策・AI統制 優先度＆概算コスト診断"
+          style="width: 100%; min-height: 760px; border: 1px solid var(--color-border-strong); border-radius: 8px; background: #ffffff;"
+          src="/sim/security_governance_simulator.html"
+          loading="eager"
+        ></iframe>
+      </div>
+
+      <h2>月額固定費（販管費）を膨らませずに監査要件を満たす勘所</h2>
+      <ul>
+        <li><strong>IDaaSの前に「物理FIDO2キー」：</strong> 1本数千円の買い切りFIDO2セキュリティキーとWindows標準機能・VPN連携を組み合わせることで、月額課金ゼロでフィッシング耐性のある多要素認証（MFA）を実装できます。</li>
+        <li><strong>シャドーAIは「禁止」ではなく「オプトアウト公式砂場」へ誘導：</strong> 頭ごなしの利用禁止は個人スマホ等での隠れ利用を招きます。再学習されない法人環境と3段階の機密区分ルールをセットで渡すことが最大の防御です。</li>
+        <li><strong>関連記事：</strong> 「<a href="/archives/859">中小企業が挑むSCS評価制度対応　月額課金に頼らず実現するには・・・？</a>」「<a href="/archives/847">「禁止」から「公式化」へ　社員の8割が使う「シャドーAI」を安全に導く情シスの新常識</a>」もあわせてご覧ください。</li>
+      </ul>
+
+      <MonetizeBox category="business-governance" />
+    </div>
+  </article>
+
+  <script is:inline>
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'askd-sim-resize' && e.data.id === 'security-governance') {
+        var frame = document.getElementById('iframe-security-gov');
+        if (frame && e.data.height) {
+          frame.style.height = (Number(e.data.height) + 20) + 'px';
+        }
+      }
+    });
+  </script>
+</BaseLayout>

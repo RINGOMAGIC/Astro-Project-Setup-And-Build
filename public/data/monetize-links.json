@@ -1,0 +1,64 @@
+{
+  "tech-infra": {
+    "categoryLabel": "テクニカル・AI基盤",
+    "simulatorTitle": "クラウド容量課金 vs 国産サーバー・買い切り基盤 5年総コスト（TCO）比較シミュレーター",
+    "simulatorShortTitle": "クラウド vs 国産サーバー・買い切り基盤 5年TCO比較シミュレーター",
+    "simulatorDesc": "利用人数、1人あたり月額SaaS単価、容量追加オプション費と、比較対象の国産サーバー/VPS月額や買い切りNAS・PC初期費用をスライダー操作し、5年間の累積支払額・損益分岐月数・コスト削減額をリアルタイム可視化します。",
+    "simulatorUrl": "/sim/cloud-tco",
+    "asp": {
+      "badge": "インフラ構成・公式比較",
+      "title": "試算条件を満たす国産法人サーバー・VPS／業務PC構成の公式比較・資料請求",
+      "description": "月額課金の肥大化を抑え、社内データの主権と長期コスト安定性を両立する法人向けサーバー・VPS・オンプレミス構成の仕様比較と資料請求窓口です。",
+      "url": "#pending-asp-infra"
+    },
+    "template": {
+      "badge": "実務ひな形・チェックリスト",
+      "title": "情シス引き継ぎ・インフラ構成管理チェックリスト実務ひな形（note頒布）",
+      "description": "サーバー・ネットワーク・特権ID・ライセンス台帳を1人情シスでも破綻なく管理・引き継ぎできる実務テンプレート集です。",
+      "url": "#pending-note-infra"
+    }
+  },
+  "business-governance": {
+    "categoryLabel": "経営・ガバナンス",
+    "simulatorTitle": "中小企業セキュリティ対策（SECURITY ACTION / SCS評価対応）・AI統制 優先度＆概算コスト診断",
+    "simulatorShortTitle": "中小企業セキュリティ対策・AI統制 優先度＆概算コスト診断",
+    "simulatorDesc": "特権IDのFIDO2物理キー認証、生成AIの入力学習オフ統制、退職者アカウント即日棚卸し、3-2-1バックアップとログ保全等のチェック項目から、現在の統制スコア・優先対策事項・最小構成での概算初期／月額コストを算出します。",
+    "simulatorUrl": "/sim/security-governance",
+    "asp": {
+      "badge": "セキュリティ診断・ログ保全",
+      "title": "中小企業向けセキュリティ診断・クラウドログ保全サービス 無料資料請求",
+      "description": "SCS評価制度や取引先のセキュリティ監査要求に対応する、過剰投資のないログ保全・脆弱性診断サービスの比較・資料請求窓口です。",
+      "url": "#pending-asp-gov"
+    },
+    "template": {
+      "badge": "規程ひな形・運用チェック表",
+      "title": "社内生成AI利用＆情報セキュリティ基本規程・運用チェックリスト実務ひな形一式（note頒布）",
+      "description": "シャドーAI防止、機密区分ルール、物理セキュリティキー管理台帳、インシデント連絡網を自社用に即編集して使える規程パッケージです。",
+      "url": "#pending-note-gov"
+    }
+  },
+  "dx-practice": {
+    "categoryLabel": "現場DX実践記",
+    "simulatorTitle": "バックオフィス手作業削減・AI導入 投資回収（ROI）シミュレーター",
+    "simulatorShortTitle": "バックオフィス手作業削減・AI導入 投資回収（ROI）シミュレーター",
+    "simulatorDesc": "月間の定型作業時間、担当者時間単価、自動化による削減率、導入初期費用・月額維持費をスライダー操作し、年間創出価値・投資回収期間・3年累計純メリット額を算出します。",
+    "simulatorUrl": "/sim/backoffice-roi",
+    "asp": {
+      "badge": "業務自動化・法人クラウド検証",
+      "title": "バックオフィス定型業務の自動化・法人向けクラウドツール 無料トライアル・資料請求",
+      "description": "現場の定着率と費用対効果を重視した、中小企業向けバックオフィス効率化・AI連携ツールの無料トライアル・比較資料窓口です。",
+      "url": "#pending-asp-dx"
+    },
+    "template": {
+      "badge": "実装手順書・稟議シート",
+      "title": "月額SaaSを増やさない業務AI実装手順書＆投資稟議シートひな形（note頒布）",
+      "description": "既存環境（Google Workspace / オンプレミスOSS等）を活かした業務AI導入手順と、経営陣の合意を得る投資回収稟議書テンプレートです。",
+      "url": "#pending-note-dx"
+    }
+  },
+  "templates-portal": {
+    "title": "社内AI利用規程・セキュリティ点検・投資稟議ひな形集（note頒布ポータル）",
+    "description": "中小企業のひとり情シスや管理部門がそのままWord/Excel等で自社用に編集して使える、生成AI利用規程・SCS対応セキュリティ点検表・設備/IT投資稟議シートの実務文書パッケージ一覧です。",
+    "url": "#pending-note-portal"
+  }
+}

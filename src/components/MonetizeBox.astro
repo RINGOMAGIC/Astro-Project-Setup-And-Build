@@ -1,0 +1,75 @@
+---
+import monetizeData from '../data/monetize-links.json';
+
+interface Props {
+  category: 'tech-infra' | 'business-governance' | 'dx-practice';
+}
+
+const { category } = Astro.props;
+const item = monetizeData[category];
+const isAspPending = item.asp.url.startsWith('#pending-');
+const isTemplatePending = item.template.url.startsWith('#pending-');
+---
+
+<aside class="monetize-dark-box" aria-label="実務検討リソース・関連資料">
+  <div class="monetize-dark-header">
+    <span class="monetize-dark-eyebrow">Practical Resources &amp; Templates｜{item.categoryLabel}</span>
+    <h2>試算結果の実務適用・社内稟議に向けた参考リソース</h2>
+    <p>
+      本シミュレーターの試算条件をもとに、具体的な製品・インフラ構成の比較検討や、社内規程・稟議書の作成を進めるための実務資料を整理しています。
+    </p>
+  </div>
+
+  <div class="monetize-cards-grid">
+    <!-- 1. ASP / 公式比較・資料請求枠 -->
+    <div class="monetize-resource-card">
+      <div>
+        <div class="monetize-card-meta">
+          <span class="monetize-type-badge">{item.asp.badge}</span>
+          {isAspPending && <span class="monetize-pending-badge">準備中（近日公開）</span>}
+        </div>
+        <h3>{item.asp.title}</h3>
+        <p>{item.asp.description}</p>
+      </div>
+      <div class="monetize-card-action">
+        {isAspPending ? (
+          <span class="monetize-btn-disabled" aria-disabled="true">
+            公式比較・資料請求窓口（公開準備中）
+          </span>
+        ) : (
+          <a href={item.asp.url} target="_blank" rel="noopener" class="monetize-btn-active">
+            公式比較・資料請求ページを見る &rarr;
+          </a>
+        )}
+      </div>
+    </div>
+
+    <!-- 2. 実務資料・noteひな形頒布枠 -->
+    <div class="monetize-resource-card">
+      <div>
+        <div class="monetize-card-meta">
+          <span class="monetize-type-badge">{item.template.badge}</span>
+          {isTemplatePending && <span class="monetize-pending-badge">準備中（近日公開）</span>}
+        </div>
+        <h3>{item.template.title}</h3>
+        <p>{item.template.description}</p>
+      </div>
+      <div class="monetize-card-action">
+        {isTemplatePending ? (
+          <span class="monetize-btn-disabled" aria-disabled="true">
+            実務ひな形・テンプレート詳細（公開準備中）
+          </span>
+        ) : (
+          <a href={item.template.url} target="_blank" rel="noopener" class="monetize-btn-active">
+            実務ひな形・テンプレートを見る &rarr;
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <div class="monetize-dark-footer">
+    <span>自社環境に合わせた個別試算や導入設計のご相談は <a href="/contact">お問い合わせ窓口</a> でも承っております。</span>
+    <a href="/sim" class="monetize-back-link">&larr; 試算・検証ラボ一覧へ戻る</a>
+  </div>
+</aside>

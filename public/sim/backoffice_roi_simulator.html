@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="text-scale" content="scale">
+  <title>バックオフィス手作業削減・AI導入 投資回収（ROI）シミュレーター</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --brand-color: #3f3f3e;
+      --bg-canvas: #ffffff;
+      --bg-panel: #f6f6f4;
+      --bg-highlight: #eae9e5;
+      --border: #b8b7b3;
+      --border-strong: #6e6d6a;
+      --text: #242423;
+      --text-muted: #4a4a48;
+      --ok-bg: #ecfdf5;
+      --ok-border: #047857;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.25rem;
+      background: var(--bg-canvas);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      accent-color: var(--brand-color);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    fieldset {
+      border: none;
+      margin: 0 0 1rem 0;
+      padding: 0;
+    }
+
+    legend {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--brand-color);
+      border-bottom: 2px solid var(--brand-color);
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.9rem;
+      width: 100%;
+    }
+
+    .control-group {
+      margin-bottom: 0.9rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .control-header label {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 1.75rem;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #242423;
+      outline-offset: 2px;
+    }
+
+    @supports not (accent-color: #3f3f3e) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        width: 100%;
+        height: 8px;
+        background: linear-gradient(to right, var(--brand-color) var(--progress, 50%), #ccc var(--progress, 50%));
+        border-radius: 4px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        background: var(--brand-color);
+        margin-top: -4px;
+      }
+      input[type="range"]::-moz-range-track {
+        width: 100%;
+        height: 8px;
+        background: #ccc;
+        border-radius: 4px;
+      }
+      input[type="range"]::-moz-range-thumb {
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        background: var(--brand-color);
+      }
+    }
+
+    .scale-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--brand-color);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .chart-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .chart-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin: 0 0 0.8rem 0;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .year-row {
+      margin-bottom: 0.7rem;
+    }
+
+    .year-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      background: #e7e7e7;
+      border-radius: 4px;
+      height: 0.85rem;
+      overflow: hidden;
+      margin-bottom: 0.2rem;
+    }
+
+    .bar-fill-benefit {
+      background: #242423;
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill-cost {
+      background: #8a8986;
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .verdict-box {
+      background: var(--bg-highlight);
+      border: 1px solid var(--border-strong);
+      border-left: 5px solid var(--brand-color);
+      border-radius: 6px;
+      padding: 0.95rem 1.1rem;
+      font-size: 0.85rem;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-sim {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.5rem 0.95rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-sim-primary {
+      background: var(--brand-color);
+      color: #ffffff;
+      border-color: #242423;
+    }
+
+    @media print {
+      body { padding: 0; background: #ffffff; }
+      .toolbar-actions { display: none !important; }
+      .panel, .kpi-card, .chart-box, .verdict-box { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <form id="roiForm" aria-label="バックオフィス手作業削減・AI導入ROIシミュレーション">
+    <div class="sim-grid">
+      <!-- 左パネル: 業務時間・単価・導入コスト入力 -->
+      <div class="panel">
+        <fieldset>
+          <legend>1. 対象業務の現状コストとAI削減効果</legend>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="monthlyHours">① 対象業務の月間総手作業時間（チーム合計）</label>
+              <span class="control-val" id="valMonthlyHours">60 時間/月</span>
+            </div>
+            <input type="range" id="monthlyHours" name="monthlyHours" min="10" max="300" step="5" value="60">
+            <div class="scale-hints"><span>10時間/月</span><span>300時間/月</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="hourlyWage">② 担当者の実効時間単価（社保・間接費込）</label>
+              <span class="control-val" id="valHourlyWage">2,500 円/時</span>
+            </div>
+            <input type="range" id="hourlyWage" name="hourlyWage" min="1500" max="6000" step="250" value="2500">
+            <div class="scale-hints"><span>1,500円/時</span><span>6,000円/時</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="reductionRate">③ AI・自動化による作業時間削減率</label>
+              <span class="control-val" id="valReductionRate">50 %</span>
+            </div>
+            <input type="range" id="reductionRate" name="reductionRate" min="10" max="85" step="5" value="50">
+            <div class="scale-hints"><span>10%（補助利用）</span><span>85%（定型自動化）</span></div>
+          </div>
+        </fieldset>
+
+        <fieldset style="margin-bottom:0;">
+          <legend>2. AI・自動化基盤の導入・運用費用</legend>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="initCost">④ 初期構築・教育・テンプレート整備費</label>
+              <span class="control-val" id="valInitCost">150,000 円</span>
+            </div>
+            <input type="range" id="initCost" name="initCost" min="0" max="1500000" step="30000" value="150000">
+            <div class="scale-hints"><span>0円（完全内製）</span><span>150万円</span></div>
+          </div>
+
+          <div class="control-group" style="margin-bottom:0;">
+            <div class="control-header">
+              <label for="monthlyFee">⑤ 月額維持費（API従量課金・ライセンス計）</label>
+              <span class="control-val" id="valMonthlyFee">5,000 円/月</span>
+            </div>
+            <input type="range" id="monthlyFee" name="monthlyFee" min="0" max="100000" step="2500" value="5000">
+            <div class="scale-hints"><span>0円（OSS/既存枠）</span><span>100,000円/月</span></div>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- 右パネル: ROI試算結果 -->
+      <div class="panel">
+        <div class="kpi-grid" role="status" aria-live="polite">
+          <div class="kpi-card">
+            <span class="kpi-label">年間創出価値（工数削減換算）</span>
+            <div class="kpi-num" id="kpiAnnualValue">900,000 円/年</div>
+            <div class="kpi-sub" id="kpiAnnualHours">年間 360 時間の余力創出</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">初期投資の回収期間</span>
+            <div class="kpi-num" id="kpiPayback">2.1 ヶ月</div>
+            <div class="kpi-sub" id="kpiMonthlyNet">月間純メリット: +70,000 円/月</div>
+          </div>
+          <div class="kpi-card" style="background:var(--ok-bg);border-top-color:var(--ok-border);">
+            <span class="kpi-label">3年累計 純メリット額（ROI）</span>
+            <div class="kpi-num" id="kpiNet3Y">+2,370,000 円</div>
+            <div class="kpi-sub" id="kpiRoiPct">3年投資回収率 (ROI): 810%</div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>1年目〜3年目の累積創出価値 vs 累積投資コスト</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">■ 黒: 累積創出価値 ／ ■ グレー: 累積コスト（初期＋月額）</span>
+          </div>
+          <div id="roiBars"></div>
+        </div>
+
+        <div class="verdict-box" id="roiVerdict"></div>
+
+        <div class="toolbar-actions">
+          <button type="button" class="btn-sim" id="btnReset">初期値にリセット</button>
+          <button type="button" class="btn-sim btn-sim-primary" id="btnPrint">🖨️ 稟議書添付用にA4印刷 / PDF保存</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    (function () {
+      const el = (id) => document.getElementById(id);
+      const inputs = ['monthlyHours', 'hourlyWage', 'reductionRate', 'initCost', 'monthlyFee'];
+
+      function notifyHeight() {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'askd-sim-resize',
+            id: 'backoffice-roi',
+            height: document.documentElement.scrollHeight,
+          }, '*');
+        }
+      }
+
+      function recalc() {
+        const hours = Number(el('monthlyHours').value);
+        const wage = Number(el('hourlyWage').value);
+        const rate = Number(el('reductionRate').value) / 100;
+        const init = Number(el('initCost').value);
+        const fee = Number(el('monthlyFee').value);
+
+        el('valMonthlyHours').textContent = hours.toLocaleString() + ' 時間/月';
+        el('valHourlyWage').textContent = wage.toLocaleString() + ' 円/時';
+        el('valReductionRate').textContent = Math.round(rate * 100) + ' %';
+        el('valInitCost').textContent = init.toLocaleString() + ' 円';
+        el('valMonthlyFee').textContent = fee.toLocaleString() + ' 円/月';
+
+        const savedHoursMonth = hours * rate;
+        const savedHoursYear = savedHoursMonth * 12;
+        const monthlyGrossValue = savedHoursMonth * wage;
+        const annualGrossValue = monthlyGrossValue * 12;
+        const monthlyNet = monthlyGrossValue - fee;
+        const paybackMonths = monthlyNet > 0 ? (init / monthlyNet) : -1;
+
+        const totalValue3Y = annualGrossValue * 3;
+        const totalCost3Y = init + fee * 36;
+        const net3Y = totalValue3Y - totalCost3Y;
+        const roiPct = totalCost3Y > 0 ? Math.round((totalValue3Y / totalCost3Y) * 100) : 999;
+
+        el('kpiAnnualValue').textContent = annualGrossValue.toLocaleString() + ' 円/年';
+        el('kpiAnnualHours').textContent = `年間 ${savedHoursYear.toFixed(0)} 時間（月 ${savedHoursMonth.toFixed(1)} 時間）削減`;
+
+        el('kpiPayback').textContent = init === 0 && monthlyNet >= 0
+          ? '0.0 ヶ月（即時回収）'
+          : paybackMonths > 0 && paybackMonths <= 60
+            ? paybackMonths.toFixed(1) + ' ヶ月'
+            : '回収不可（費用超過）';
+        el('kpiMonthlyNet').textContent = '月間純メリット: ' + (monthlyNet >= 0 ? '+' : '') + monthlyNet.toLocaleString() + ' 円/月';
+
+        el('kpiNet3Y').textContent = (net3Y >= 0 ? '+' : '') + net3Y.toLocaleString() + ' 円';
+        el('kpiRoiPct').textContent = totalCost3Y > 0
+          ? `3年総コスト ${(totalCost3Y / 10000).toFixed(1)}万円 に対する投資対効果: ${roiPct}%`
+          : `追加コスト0円での純増効果`;
+
+        const maxVal = Math.max(totalValue3Y, totalCost3Y, 1);
+        const container = el('roiBars');
+        container.innerHTML = '';
+
+        for (let y = 1; y <= 3; y++) {
+          const vCum = annualGrossValue * y;
+          const cCum = init + fee * 12 * y;
+          const vPct = Math.min(100, (vCum / maxVal) * 100).toFixed(1);
+          const cPct = Math.min(100, (cCum / maxVal) * 100).toFixed(1);
+
+          const row = document.createElement('div');
+          row.className = 'year-row';
+          row.innerHTML = `
+            <div class="year-label">
+              <span>${y}年目累計 (${y * 12}ヶ月)</span>
+              <span>創出価値: ${(vCum / 10000).toFixed(1)}万円 ／ 累計費用: ${(cCum / 10000).toFixed(1)}万円</span>
+            </div>
+            <div class="bar-track" title="累積創出価値"><div class="bar-fill-benefit" style="width:${vPct}%"></div></div>
+            <div class="bar-track" title="累積コスト"><div class="bar-fill-cost" style="width:${cPct}%"></div></div>
+          `;
+          container.appendChild(row);
+        }
+
+        if (net3Y > 0) {
+          el('roiVerdict').innerHTML = `<strong>【社内稟議・導入効果サマリー】</strong><br>月間 <strong>${hours}時間</strong> の定型業務（問い合わせ対応・議事録整形・データ集計等）に対し、生成AI・ナレッジ基盤の活用で <strong>${Math.round(rate * 100)}%（月${savedHoursMonth.toFixed(1)}時間・年間${savedHoursYear.toFixed(0)}時間）</strong> の工数を削減した場合、年間 <strong>${(annualGrossValue / 10000).toFixed(1)}万円</strong> 相当の業務余力が創出されます。初期投資（${(init / 10000).toFixed(1)}万円）は <strong>${init === 0 ? '初月（0ヶ月）' : '約' + paybackMonths.toFixed(1) + 'ヶ月'}</strong> で回収完了し、3年間で維持費を差し引いても <strong>+${(net3Y / 10000).toFixed(1)}万円</strong> の純メリットが生まれます。`;
+        } else {
+          el('roiVerdict').innerHTML = `<strong>【社内稟議・導入効果サマリー】</strong><br>現在の設定では月額維持費・初期費用が削減工数の金銭価値を上回っています。高額な定額SaaSを全社契約するのではなく、<strong>従量課金API（月数千円）やオンプレミスOSS（NocoDB等）を活用したスモールスタート</strong>へ切り替えることで投資回収が一気に好転します。`;
+        }
+
+        notifyHeight();
+      }
+
+      inputs.forEach((id) => {
+        const input = el(id);
+        input.addEventListener('input', (e) => {
+          const min = Number(e.target.min) || 0;
+          const max = Number(e.target.max) || 100;
+          const val = Number(e.target.value) || 0;
+          e.target.style.setProperty('--progress', `${((val - min) / (max - min)) * 100}%`);
+          recalc();
+        });
+      });
+
+      el('btnReset').addEventListener('click', () => {
+        el('roiForm').reset();
+        recalc();
+      });
+
+      el('btnPrint').addEventListener('click', () => {
+        window.print();
+      });
+
+      window.addEventListener('load', recalc);
+      window.addEventListener('resize', notifyHeight);
+    })();
+  </script>
+</body>
+</html>

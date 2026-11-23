@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import monetizeData from '../data/monetize-links.json';
+
+const categories = ['tech-infra', 'business-governance', 'dx-practice'] as const;
+const portalInfo = monetizeData['templates-portal'];
+const isPortalPending = portalInfo.url.startsWith('#pending-');
+---
+
+<BaseLayout
+  title="試算・検証ラボ｜BtoB実務・経営判断シミュレーター＆規程ひな形集"
+  description="中小企業の情報システム・DX推進・経営判断を支えるインタラクティブ試算ツール集。クラウドvs自社基盤の5年TCO比較、セキュリティ・AI統制優先度診断、バックオフィス業務改善ROI試算、および自律型AI決済アーキテクチャ検証を公開しています。"
+>
+  <article class="page-article" style="max-width: 980px;">
+    <header class="page-header">
+      <span class="hero-eyebrow">Interactive Simulation &amp; R&amp;D Lab</span>
+      <h1>試算・検証ラボ（経営判断シミュレーター＆実務ひな形集）</h1>
+      <p style="margin-bottom: 0; color: var(--color-text-muted);">
+        現場の感覚やベンダーの言い値ではなく、<strong>「自社の人数・単価・稼働条件に基づいた数字の物差し」</strong>でIT投資とガバナンスを判断するためのインタラクティブ試算ツール群です。すべてのツールはブラウザ上で完結し、A4稟議添付資料としてそのまま印刷・PDF出力が可能です。
+      </p>
+    </header>
+
+    <div class="page-body">
+      <section aria-labelledby="heading-btob-sims">
+        <h2 id="heading-btob-sims" style="margin-top: 0.5rem;">1. 中小企業実務・経営判断シミュレーター（3領域）</h2>
+        <p>
+          日々の情シス実務・バックオフィス改善・セキュリティ統制において、社内稟議や投資対効果（ROI / TCO）の検証に直結する3つのシミュレーターです。
+        </p>
+
+        <div class="tools-grid" style="margin-top: 1.35rem; margin-bottom: 2.75rem;">
+          {categories.map((catKey) => {
+            const info = monetizeData[catKey];
+            return (
+              <a href={info.simulatorUrl} class="tool-card">
+                <div>
+                  <span class="tool-card-badge">{info.categoryLabel}</span>
+                  <h3>{info.simulatorShortTitle}</h3>
+                  <p>{info.simulatorDesc}</p>
+                </div>
+                <span class="tool-card-link">シミュレーターで試算する &rarr;</span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      <section aria-labelledby="heading-rnd-sim">
+        <h2 id="heading-rnd-sim">2. 先端アーキテクチャ検証（R&amp;D）</h2>
+        <p>
+          次世代の自律型AIエージェント経済圏を見据えた、プログラマブル決済（アカウント抽象化 ERC-4337 × L2ステーブルコイン）およびハードウェア物理認証（NFCインターロック）の実証シミュレーターです。
+        </p>
+
+        <div style="margin-top: 1.25rem; margin-bottom: 2.75rem;">
+          <a href="/simulation" class="tool-card" style="border-left: 6px solid var(--color-accent);">
+            <div>
+              <span class="tool-card-badge">Autonomous AI &amp; Web3 R&amp;D｜ERC-4337 × JPYC</span>
+              <h3>AI決済 収益・マージン循環＆物理インターロック検証シミュレーター</h3>
+              <p>
+                AIエージェントが外部APIを自律調達・マイクロペイメントする際の粗利益率・手数料比較ビジュアライザーと、サーバー乗っ取り時に物理カード（Tangem NFC）で資産流出を遮断するセキュリティ実証環境を体験できます。
+              </p>
+            </div>
+            <span class="tool-card-link">AI決済・セキュリティ検証シミュレーターを開く &rarr;</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="templates-section" aria-labelledby="heading-templates">
+        <aside class="monetize-dark-box">
+          <div class="monetize-dark-header">
+            <span class="monetize-dark-eyebrow">Practical Document Templates</span>
+            <h2 id="heading-templates">{portalInfo.title}</h2>
+            <p>{portalInfo.description}</p>
+          </div>
+
+          <div class="monetize-cards-grid">
+            {categories.map((catKey) => {
+              const item = monetizeData[catKey];
+              const isPending = item.template.url.startsWith('#pending-');
+              return (
+                <div class="monetize-resource-card">
+                  <div>
+                    <div class="monetize-card-meta">
+                      <span class="monetize-type-badge">{item.categoryLabel}</span>
+                      {isPending && <span class="monetize-pending-badge">準備中（近日公開）</span>}
+                    </div>
+                    <h3>{item.template.title}</h3>
+                    <p>{item.template.description}</p>
+                  </div>
+                  <div class="monetize-card-action">
+                    {isPending ? (
+                      <span class="monetize-btn-disabled" aria-disabled="true">
+                        実務ひな形パッケージ（公開準備中）
+                      </span>
+                    ) : (
+                      <a href={item.template.url} target="_blank" rel="noopener" class="monetize-btn-active">
+                        ひな形詳細を見る（note） &rarr;
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div class="monetize-dark-footer">
+            <span>
+              {isPortalPending
+                ? '※各実務ひな形パッケージは最終校閲・整備が完了次第、順次頒布ページを公開いたします。'
+                : '※各ひな形は自社環境に合わせて自由に改変・社内利用いただけます。'}
+            </span>
+            {!isPortalPending && (
+              <a href={portalInfo.url} target="_blank" rel="noopener">
+                note頒布ポータル一覧を開く &rarr;
+              </a>
+            )}
+          </div>
+        </aside>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

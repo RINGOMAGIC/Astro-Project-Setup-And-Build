@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MonetizeBox from '../../components/MonetizeBox.astro';
+---
+
+<BaseLayout
+  title="バックオフィス手作業削減・AI導入 投資回収（ROI）シミュレーター"
+  description="月間の定型作業時間、担当者時間単価、自動化による削減率、導入初期費用・月額維持費をスライダー操作し、年間創出価値・投資回収期間・3年累計純メリット額を算出する実務ROIシミュレーターです。"
+>
+  <article class="page-article" style="max-width: 980px;">
+    <header class="page-header">
+      <span class="hero-eyebrow">Backoffice DX &amp; ROI Simulator｜現場DX実践記</span>
+      <h1>バックオフィス手作業削減・AI導入 投資回収（ROI）シミュレーター</h1>
+      <p style="margin-bottom: 0; color: var(--color-text-muted);">
+        社内問い合わせ対応、マニュアル検索、定型メール・議事録作成、Excel集計などのバックオフィス業務に生成AIやナレッジ基盤を導入する際、<strong>「年間何時間の余力が生まれ、初期費用を何ヶ月で回収できるか」</strong>を経営陣・現場双方の目線で試算できます。
+      </p>
+    </header>
+
+    <div class="page-body">
+      <div class="simulator-wrapper" style="margin-bottom: 2rem;">
+        <iframe
+          id="iframe-backoffice-roi"
+          title="バックオフィス手作業削減・AI導入 投資回収（ROI）シミュレーター"
+          style="width: 100%; min-height: 670px; border: 1px solid var(--color-border-strong); border-radius: 8px; background: #ffffff;"
+          src="/sim/backoffice_roi_simulator.html"
+          loading="eager"
+        ></iframe>
+      </div>
+
+      <h2>中小企業の現場で投資回収（ROI）を確実にする3つのステップ</h2>
+      <ul>
+        <li><strong>「全社一斉研修」を捨て、意欲あるコアメンバーから始める：</strong> 最初から全員に高額アカウントを配るのではなく、実務の困りごとを持つメンバーとマンツーマンで「目の前の30分の作業が3分になる体験」を作ることが定着への最短距離です。</li>
+        <li><strong>既存ドキュメントをそのまま活かせる参照型AI（NotebookLM / NocoDB）：</strong> マニュアルを綺麗に書き直す工数を省き、今ある手順書や過去ログをそのまま検索・対話できる環境を整えることで初期コストを極小化できます。</li>
+        <li><strong>関連記事：</strong> 「<a href="/archives/796">地方の現場に寄り添うDX　1人情シスが「一斉講習」を捨て、マンツーマンで仕掛ける生成AI変革</a>」「<a href="/archives/828">1人情シスの引き継ぎと日常対応を少しでも身軽にするために、Gemini Notebookで社内ITナレッジベースを動かし始めた</a>」もあわせてご参照ください。</li>
+      </ul>
+
+      <MonetizeBox category="dx-practice" />
+    </div>
+  </article>
+
+  <script is:inline>
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'askd-sim-resize' && e.data.id === 'backoffice-roi') {
+        var frame = document.getElementById('iframe-backoffice-roi');
+        if (frame && e.data.height) {
+          frame.style.height = (Number(e.data.height) + 20) + 'px';
+        }
+      }
+    });
+  </script>
+</BaseLayout>

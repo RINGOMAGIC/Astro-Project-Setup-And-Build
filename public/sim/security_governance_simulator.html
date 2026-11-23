@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="text-scale" content="scale">
+  <title>中小企業セキュリティ対策（SECURITY ACTION / SCS評価対応）・AI統制 優先度＆概算コスト診断</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --brand-color: #3f3f3e;
+      --bg-canvas: #ffffff;
+      --bg-panel: #f6f6f4;
+      --bg-highlight: #eae9e5;
+      --border: #b8b7b3;
+      --border-strong: #6e6d6a;
+      --text: #242423;
+      --text-muted: #4a4a48;
+      --ok-bg: #ecfdf5;
+      --ok-border: #047857;
+      --warn-bg: #fffbeb;
+      --warn-border: #b45309;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.25rem;
+      background: var(--bg-canvas);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      accent-color: var(--brand-color);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    fieldset {
+      border: none;
+      margin: 0 0 1rem 0;
+      padding: 0;
+    }
+
+    legend {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--brand-color);
+      border-bottom: 2px solid var(--brand-color);
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.9rem;
+      width: 100%;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.3rem;
+    }
+
+    .control-header label {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 1.75rem;
+      cursor: pointer;
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .check-item {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.7rem 0.85rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .check-item:hover {
+      background: #fafaf9;
+      border-color: #242423;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: 0.18rem;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-text strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .check-text span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #242423;
+      outline-offset: 2px;
+    }
+
+    @supports not (accent-color: #3f3f3e) {
+      input[type="checkbox"] {
+        border: 2px solid var(--brand-color);
+      }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--brand-color);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .priority-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .priority-box h3 {
+      font-size: 0.88rem;
+      margin: 0 0 0.65rem 0;
+      color: var(--brand-color);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+
+    .priority-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.83rem;
+    }
+
+    .priority-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    .verdict-box {
+      background: var(--bg-highlight);
+      border: 1px solid var(--border-strong);
+      border-left: 5px solid var(--brand-color);
+      border-radius: 6px;
+      padding: 0.95rem 1.1rem;
+      font-size: 0.85rem;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-sim {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.5rem 0.95rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-sim-primary {
+      background: var(--brand-color);
+      color: #ffffff;
+      border-color: #242423;
+    }
+
+    @media print {
+      body { padding: 0; background: #ffffff; }
+      .toolbar-actions { display: none !important; }
+      .panel, .kpi-card, .priority-box, .verdict-box { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <form id="secForm" aria-label="セキュリティ・AI統制優先度および概算コスト診断">
+    <div class="sim-grid">
+      <!-- 左パネル: 対象規模と現在の実施状況チェック -->
+      <div class="panel">
+        <fieldset>
+          <legend>1. 診断対象の組織・端末規模</legend>
+          <div class="control-header">
+            <label for="pcCount">管理対象の業務PC・アカウント数</label>
+            <span class="control-val" id="valPcCount">30 台（名）</span>
+          </div>
+          <input type="range" id="pcCount" name="pcCount" min="5" max="150" step="5" value="30">
+        </fieldset>
+
+        <fieldset style="margin-bottom:0;">
+          <legend>2. 現在のセキュリティ・AI統制 実施済み項目（チェック）</legend>
+          <div class="check-list">
+            <label class="check-item" for="chkMfa">
+              <input type="checkbox" id="chkMfa" name="chkMfa" data-points="20">
+              <span class="check-text">
+                <strong>① 特権ID・VPN・重要端末の多要素認証（FIDO2物理キー等）</strong>
+                <span>パスワード使い回しやフィッシングによる侵入を物理的に遮断</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="chkAiPolicy">
+              <input type="checkbox" id="chkAiPolicy" name="chkAiPolicy" data-points="18" checked>
+              <span class="check-text">
+                <strong>② 生成AIの「学習オフ（オプトアウト）」環境統一と利用規程</strong>
+                <span>個人無料アカウント（シャドーAI）への機密入力防止と公式砂場の提供</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="chkAccount">
+              <input type="checkbox" id="chkAccount" name="chkAccount" data-points="16" checked>
+              <span class="check-text">
+                <strong>③ 退職者・異動者IDの即日失効とSaaS台帳の月次棚卸し</strong>
+                <span>放置アカウントや未承認ブラウザ拡張機能からの情報漏洩防止</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="chkBackup">
+              <input type="checkbox" id="chkBackup" name="chkBackup" data-points="18">
+              <span class="check-text">
+                <strong>④ ランサムウェア対応「3-2-1バックアップ」と隔離保管</strong>
+                <span>ネットワーク切り離し領域への世代保管と年1回以上のリストア検証</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="chkLog">
+              <input type="checkbox" id="chkLog" name="chkLog" data-points="16">
+              <span class="check-text">
+                <strong>⑤ 端末認証・操作ログの中央集約と改ざん防止（1年保全）</strong>
+                <span>SCS評価制度（★2〜★3）で求められる監査証跡・ハッシュ保全</span>
+              </span>
+            </label>
+
+            <label class="check-item" for="chkBcp">
+              <input type="checkbox" id="chkBcp" name="chkBcp" data-points="12">
+              <span class="check-text">
+                <strong>⑥ インシデント初動手順書（LAN遮断・連絡網・報告基準）の明文化</strong>
+                <span>有事の際に現場が迷わず15分以内に封じ込めを行える体制図</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- 右パネル: 診断スコア・優先対策・最小構成コスト比較 -->
+      <div class="panel">
+        <div class="kpi-grid" role="status" aria-live="polite">
+          <div class="kpi-card">
+            <span class="kpi-label">現在の統制到達スコア</span>
+            <div class="kpi-num" id="kpiScore">34 / 100 点</div>
+            <div class="kpi-sub" id="kpiRank">目安: SECURITY ACTION 一つ星相当</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">最小構成（物理キー＋内製）初期費</span>
+            <div class="kpi-num" id="kpiMinInit">240,000 円</div>
+            <div class="kpi-sub" id="kpiMinSub">買い切りFIDO2キー＋標準監査構成</div>
+          </div>
+          <div class="kpi-card" style="background:var(--ok-bg);border-top-color:var(--ok-border);">
+            <span class="kpi-label">フル有償SaaS比 3年コスト抑制効果</span>
+            <div class="kpi-num" id="kpiSaved3Y">▲ 2,532,000 円</div>
+            <div class="kpi-sub" id="kpiSaaS3Y">有償IDaaS+ログSaaS 3年計: 288万円</div>
+          </div>
+        </div>
+
+        <div class="priority-box">
+          <h3>最優先で着手すべき未達対策と「月額を増やさない」実装アプローチ</h3>
+          <ol class="priority-list" id="priorityList"></ol>
+        </div>
+
+        <div class="verdict-box" id="secVerdict"></div>
+
+        <div class="toolbar-actions">
+          <button type="button" class="btn-sim" id="btnReset">初期状態に戻す</button>
+          <button type="button" class="btn-sim btn-sim-primary" id="btnPrint">🖨️ 診断結果・対策案をA4印刷 / PDF保存</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    (function () {
+      const el = (id) => document.getElementById(id);
+      const items = [
+        {
+          id: 'chkMfa',
+          points: 20,
+          title: '特権ID・VPN・端末のFIDO2物理キー認証導入',
+          advice: '月額課金のIDaaSを全社員に契約する前に、買い切り型の物理セキュリティキー（1本約7,000円×予備含む）とWindows Hello／VPN SAML連携でランニングコスト0円のMFAを構築。',
+          unitInitCost: 8000,
+          fixedInitCost: 0,
+        },
+        {
+          id: 'chkAiPolicy',
+          points: 18,
+          title: '生成AI利用規程の制定とオプトアウト（学習オフ）環境への一本化',
+          advice: '機密区分（公開・社内限定・極秘）の3段階定義書を周知し、再学習されない法人環境またはAPI経由の社内ポータルへ誘導してシャドーAIを根絶。',
+          unitInitCost: 0,
+          fixedInitCost: 30000,
+        },
+        {
+          id: 'chkAccount',
+          points: 16,
+          title: 'アカウント管理台帳と退職時即日失効フローの確立',
+          advice: 'NocoDBやスプレッドシートで「ID・物理キーシリアル・貸与日・失効日」を一元化し、退職・異動当日にチェックリストで即時停止。',
+          unitInitCost: 0,
+          fixedInitCost: 15000,
+        },
+        {
+          id: 'chkBackup',
+          points: 18,
+          title: '3-2-1バックアップ（オフライン／イミュータブル領域）の整備',
+          advice: '日常のNASバックアップに加え、ランサムウェアが到達できない別セグメントまたは外付け・クラウドストレージへの自動世代退避を設定。',
+          unitInitCost: 0,
+          fixedInitCost: 120000,
+        },
+        {
+          id: 'chkLog',
+          points: 16,
+          title: '端末操作・認証ログの中央集約とSHA-256ハッシュ保全',
+          advice: '高額なEDR/ログ監視SaaSの代わりに、Windows標準イベントログ＋PowerShell日次収集スクリプト＋ハッシュ台帳追記でSCS評価要件の「改ざん防止・1年保管」を内製達成。',
+          unitInitCost: 0,
+          fixedInitCost: 50000,
+        },
+        {
+          id: 'chkBcp',
+          points: 12,
+          title: 'インシデント初動手順書・緊急連絡網の整備',
+          advice: '物理キー紛失時や不審通信検知時に「誰に何分以内に連絡し、どのLANを抜くか」をA4・1枚の手順書として全席に配布。',
+          unitInitCost: 0,
+          fixedInitCost: 15000,
+        },
+      ];
+
+      function notifyHeight() {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'askd-sim-resize',
+            id: 'security-governance',
+            height: document.documentElement.scrollHeight,
+          }, '*');
+        }
+      }
+
+      function recalc() {
+        const pcs = Number(el('pcCount').value);
+        el('valPcCount').textContent = pcs.toLocaleString() + ' 台（名）';
+
+        let score = 0;
+        let minInitNeeded = 0;
+        const missing = [];
+
+        items.forEach((item) => {
+          const checked = el(item.id).checked;
+          if (checked) {
+            score += item.points;
+          } else {
+            missing.push(item);
+            minInitNeeded += item.fixedInitCost + item.unitInitCost * pcs;
+          }
+        });
+
+        // もし全項目達成済みなら標準維持コストのみ表示
+        const displayInit = minInitNeeded > 0 ? minInitNeeded : pcs * 8000;
+
+        // 一般的なフル有償SaaS（IDaaS + ログ監査エージェント + バックアップSaaS = 月額約2,600円/台）の3年総額
+        const saasMonthlyPerPc = 2600;
+        const saas3Y = pcs * saasMonthlyPerPc * 36;
+        // 内製＋買い切りハイブリッド構成の3年総額（初期費用＋軽微なクラウド/保守 月額300円/台）
+        const min3Y = displayInit + pcs * 300 * 36;
+        const saved3Y = Math.max(0, saas3Y - min3Y);
+
+        el('kpiScore').textContent = score + ' / 100 点';
+        let rankText = '目安: 要緊急整備（基本対策の早期着手が必要）';
+        if (score >= 85) {
+          rankText = '目安: SCS評価 ★2〜★3 適合推進レベル';
+        } else if (score >= 60) {
+          rankText = '目安: SECURITY ACTION 二つ星 ／ SCS ★1〜★2相当';
+        } else if (score >= 30) {
+          rankText = '目安: SECURITY ACTION 一つ星相当（証跡・物理認証が課題）';
+        }
+        el('kpiRank').textContent = rankText;
+
+        el('kpiMinInit').textContent = displayInit.toLocaleString() + ' 円';
+        el('kpiMinSub').textContent = minInitNeeded > 0
+          ? `未達 ${missing.length} 項目の最小構築概算（${pcs}台規模）`
+          : `全項目達成済み（標準機材更新目安）`;
+        el('kpiSaved3Y').textContent = '▲ ' + saved3Y.toLocaleString() + ' 円';
+        el('kpiSaaS3Y').textContent = `フルSaaS 3年計: ${(saas3Y / 10000).toFixed(1)}万円 vs 内製活用: ${(min3Y / 10000).toFixed(1)}万円`;
+
+        const listEl = el('priorityList');
+        listEl.innerHTML = '';
+        if (missing.length === 0) {
+          listEl.innerHTML = '<li><strong>全6領域の基本統制が整備されています。</strong>今後は月次のログ異常値点検と年1回のバックアップ復旧訓練（BCP訓練）を継続し、監査証跡を蓄積してください。</li>';
+        } else {
+          missing.forEach((m) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<strong>${m.title}</strong><br><span style="color:var(--text-muted);">${m.advice}</span>`;
+            listEl.appendChild(li);
+          });
+        }
+
+        el('secVerdict').innerHTML = `<strong>【経営・ガバナンス診断コメント】</strong><br>対象 <strong>${pcs}台（名）</strong> 規模における現在の統制スコアは <strong>${score}点</strong> です。取引先からのサプライチェーンセキュリティ要求（SCS評価制度）に対して、有償エージェントを全端末に契約すると3年間で約 <strong>${(saas3Y / 10000).toFixed(1)}万円</strong> の固定費が発生しますが、<strong>買い切りFIDO2物理キーとOS標準ログ収集・内製規程ひな形</strong>を組み合わせることで、初期約 <strong>${(displayInit / 10000).toFixed(1)}万円</strong> を中心とした最小構成で同等の監査証跡と防御水準を達成できます。`;
+
+        notifyHeight();
+      }
+
+      el('pcCount').addEventListener('input', recalc);
+      items.forEach((item) => {
+        el(item.id).addEventListener('change', recalc);
+      });
+
+      el('btnReset').addEventListener('click', () => {
+        el('secForm').reset();
+        recalc();
+      });
+
+      el('btnPrint').addEventListener('click', () => {
+        window.print();
+      });
+
+      window.addEventListener('load', recalc);
+      window.addEventListener('resize', notifyHeight);
+    })();
+  </script>
+</body>
+</html>

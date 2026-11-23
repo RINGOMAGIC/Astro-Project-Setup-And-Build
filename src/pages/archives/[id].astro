@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SimulationCtaCard from '../../components/SimulationCtaCard.astro';
 import { CATEGORIES } from '../../content.config';
 
 export async function getStaticPaths() {
@@ -14,6 +15,8 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const categoryLabel = CATEGORIES[post.data.category];
+const ctaMatch = (post.body || '').match(/\[SIMULATION_CTA:(tech-infra|business-governance|dx-practice)\]/);
+const ctaCategory = (ctaMatch ? ctaMatch[1] : post.data.category) as keyof typeof CATEGORIES;
 ---
 
 <BaseLayout
@@ -45,6 +48,8 @@ const categoryLabel = CATEGORIES[post.data.category];
     <div class="post-body">
       <Content />
     </div>
+
+    <SimulationCtaCard category={ctaCategory} />
 
     <aside class="author-box">
       <h2>この記事を書いた人</h2>

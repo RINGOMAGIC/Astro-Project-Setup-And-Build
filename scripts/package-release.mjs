@@ -207,6 +207,15 @@ function verifyZipEntries(zipPath) {
 }
 
 function syncMarkdownAndSitemapToDist() {
+  // 0-A. 不要な旧シミュレーターファイル (btob-cost-simulator.html) が残っていれば削除
+  for (const staleSim of [
+    path.join(ROOT_DIR, 'public', 'sim', 'btob-cost-simulator.html'),
+    path.join(DIST_DIR, 'sim', 'btob-cost-simulator.html'),
+  ]) {
+    if (fs.existsSync(staleSim)) {
+      fs.unlinkSync(staleSim);
+    }
+  }
   // 0. public/ 直下の CMS・設定ファイルを dist/ に同期
   for (const pubFile of ['sakura-cms.php', 'admin.php', '.htaccess']) {
     const srcPub = path.join(ROOT_DIR, 'public', pubFile);
@@ -228,6 +237,13 @@ function syncMarkdownAndSitemapToDist() {
   const sitemapMain = path.join(DIST_DIR, 'sitemap.xml');
   if (fs.existsSync(sitemap0)) {
     fs.copyFileSync(sitemap0, sitemapMain);
+  }
+  // 3. dist/sim.html を dist/sim/index.html としても配置（Apache DirectoryIndex 互換用）
+  const simHubHtml = path.join(DIST_DIR, 'sim.html');
+  const simDirIndex = path.join(DIST_DIR, 'sim', 'index.html');
+  if (fs.existsSync(simHubHtml)) {
+    fs.mkdirSync(path.join(DIST_DIR, 'sim'), { recursive: true });
+    fs.copyFileSync(simHubHtml, simDirIndex);
   }
 }
 
@@ -412,6 +428,15 @@ function main() {
     'privacy.html',
     'contact.html',
     'simulation.html',
+    'sim.html',
+    'sim/index.html',
+    'sim/cloud-tco.html',
+    'sim/security-governance.html',
+    'sim/backoffice-roi.html',
+    'sim/cloud_tco_simulator.html',
+    'sim/security_governance_simulator.html',
+    'sim/backoffice_roi_simulator.html',
+    'data/monetize-links.json',
     'sitemap.xml',
     'sitemap-index.xml',
     'sitemap-0.xml',
