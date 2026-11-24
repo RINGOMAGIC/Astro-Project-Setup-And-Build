@@ -17,6 +17,7 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     category: z.enum(['dx-practice', 'tech-infra', 'business-governance']),
     heroImage: z.string().optional(), // 例: "/wp-content/uploads/2026/10/eyecatch.jpg"
+    tags: z.array(z.string()).optional(),
     draft: z.boolean().default(false),
   }),
 });

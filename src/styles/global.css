@@ -570,6 +570,44 @@ img {
   background-color: var(--color-surface-muted);
 }
 
+/* A8.net等の1x1トラッキングピクセル保護用 */
+img[width="1"][height="1"] {
+  display: inline !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* PR枠のシンプルな装飾（サイトトーンに合わせた控えめな実務デザイン） */
+.affiliate-box {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #334155;
+  border-radius: 6px;
+  background-color: #f8fafc;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.affiliate-box .pr-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  padding: 0.1rem 0.45rem;
+  margin-bottom: 0.5rem;
+  background: #ffffff;
+}
+.affiliate-box p {
+  margin: 0.4rem 0;
+}
+
 /* Author Box */
 .author-box {
   margin-top: 3.5rem;
