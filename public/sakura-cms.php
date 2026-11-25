@@ -752,8 +752,8 @@ function cms_markdown_to_html($markdown)
             continue;
         }
 
-        // 既存のHTMLブロック行 (<h2>..., <ul>..., </table>, <aside>..., <p>... 等)
-        if (preg_match('/^<\/?(h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|div|pre|blockquote|aside|p|span|section|article|figure)\b/i', $trimmed)) {
+        // 既存のHTMLブロック行 (<h2>..., <ul>..., </table>, <aside>..., <p>..., <a>..., <img>... 等)
+        if (preg_match('/^<\/?(h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|div|pre|blockquote|aside|p|span|section|article|figure|a|img)\b/i', $trimmed)) {
             $flushParagraph();
             $closeLists();
             $out[] = cms_render_inline_markdown($line);
