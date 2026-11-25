@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /sakura-cms.php
+Disallow: /admin.php
+
+Sitemap: https://askd-ai.com/sitemap-index.xml
+Sitemap: https://askd-ai.com/sitemap.xml

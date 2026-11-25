@@ -182,7 +182,7 @@ draft: false
 </span><span style="font-weight: 400;">      </span><span style="font-weight: 400;">-</span> <span style="font-weight: 400;">/app/node_modules</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">    </span><span style="font-weight: 400;">environment:</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">      </span><span style="font-weight: 400;">-</span> <span style="font-weight: 400;">PORT=3000</span><span style="font-weight: 400;">
-</span><span style="font-weight: 400;">      </span><span style="font-weight: 400;">-</span> <span style="font-weight: 400;">NOCODB_URL=http://nocodb-app:8080</span><span style="font-weight: 400;">
+</span><span style="font-weight: 400;">      </span><span style="font-weight: 400;">-</span> <code>NOCODB_URL=http&#58;//nocodb-app:8080</code><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">      </span><span style="font-weight: 400;">-</span> <span style="font-weight: 400;">NOCODB_API_TOKEN=your_nocodb_token_here</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">      </span><span style="font-weight: 400;">-</span> <span style="font-weight: 400;">NOCODB_TABLE_ID=your_table_id_here</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">      </span><span style="font-weight: 400;">-</span> <span style="font-weight: 400;">GEMINI_API_KEY=your_gemini_api_key_here</span><span style="font-weight: 400;">
@@ -301,7 +301,7 @@ draft: false
 <span style="font-weight: 400;">コード スニペット</span>
 
 <span style="font-weight: 400;">PORT=3000</span><span style="font-weight: 400;">
-</span><span style="font-weight: 400;">NOCODB_URL=http://nocodb-app:8080</span><span style="font-weight: 400;">
+</span><code>NOCODB_URL=http&#58;//nocodb-app:8080</code><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">NOCODB_API_TOKEN=取得したxc-token</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">NOCODB_TABLE_ID=取得したテーブルID</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">GEMINI_API_KEY=取得したGemini_APIキー</span><span style="font-weight: 400;">
@@ -327,7 +327,7 @@ draft: false
 </span><span style="font-weight: 400;">app.use(express.json());</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">app.use(express.static(path.join(__dirname, </span><span style="font-weight: 400;">'public'</span><span style="font-weight: 400;">)));</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">
-</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> NOCODB_URL = process.env.NOCODB_URL || </span><span style="font-weight: 400;">'http://nocodb-app:8080'</span><span style="font-weight: 400;">;</span><span style="font-weight: 400;">
+</span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> NOCODB_URL = process.env.NOCODB_URL || </span><code>'http&#58;//nocodb-app:8080'</code><span style="font-weight: 400;">;</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> NOCODB_API_TOKEN = process.env.NOCODB_API_TOKEN;</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> NOCODB_TABLE_ID = process.env.NOCODB_TABLE_ID;</span><span style="font-weight: 400;">
 </span><span style="font-weight: 400;">const</span><span style="font-weight: 400;"> GEMINI_API_KEY = process.env.GEMINI_API_KEY;</span><span style="font-weight: 400;">

@@ -851,7 +851,7 @@ function cms_render_base_layout($params)
     $canonicalUrl = rtrim(CMS_SITE_URL, '/') . ($canonicalPath === '/' ? '/' : rtrim($canonicalPath, '/'));
     $ogImageRel = isset($params['ogImage']) && $params['ogImage'] !== ''
         ? (string)$params['ogImage']
-        : '/wp-content/uploads/default-ogp.png';
+        : '/images/default-ogp.png';
     $ogImageUrl = cms_starts_with($ogImageRel, 'http')
         ? $ogImageRel
         : rtrim(CMS_SITE_URL, '/') . '/' . ltrim($ogImageRel, '/');
@@ -1244,6 +1244,8 @@ function cms_rebuild_all_static_files()
     foreach ($catSlugs as $cSlug) {
         $urls[] = CMS_SITE_URL . '/category/' . $cSlug;
     }
+    $urls[] = CMS_SITE_URL . '/contact';
+    $urls[] = CMS_SITE_URL . '/privacy';
     $urls[] = CMS_SITE_URL . '/profile';
     $urls[] = CMS_SITE_URL . '/sim';
     $urls[] = CMS_SITE_URL . '/sim/backoffice-roi';
