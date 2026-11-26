@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SimulationCtaCard from '../../components/SimulationCtaCard.astro';
+import BookPromoCard from '../../components/BookPromoCard.astro';
 import { CATEGORIES } from '../../content.config';
 
 export async function getStaticPaths() {
@@ -48,6 +49,8 @@ const ctaCategory = (ctaMatch ? ctaMatch[1] : post.data.category) as keyof typeo
     <div class="post-body">
       <Content />
     </div>
+
+    <BookPromoCard />
 
     <SimulationCtaCard category={ctaCategory} />
 

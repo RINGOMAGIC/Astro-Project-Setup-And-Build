@@ -1,0 +1,109 @@
+---
+const amazonUrl = "https://www.amazon.co.jp/dp/B0GX2XRKNC/";
+---
+<aside class="kdp-book-card" aria-label="著書のご案内">
+  <div class="kdp-book-cover">
+    <a href={amazonUrl} target="_blank" rel="noopener noreferrer">
+      <img
+        src="/images/books/kdp-vol1-cover.jpg"
+        alt="ひとり情シスの「脱ロックイン」実践録 表紙"
+        width="140"
+        height="210"
+        loading="lazy"
+      />
+    </a>
+  </div>
+  <div class="kdp-book-body">
+    <span class="kdp-badge">著書（Kindle版 980円 ／ Unlimited読み放題対応）</span>
+    <h3 class="kdp-title">
+      ひとり情シスの「脱ロックイン」実践録
+      <span>――月額課金に頼らず手組みする、中小企業のAIナレッジ＆堅牢インフラ設計</span>
+    </h3>
+    <p class="kdp-desc">
+      単一クラウド依存からの冗長化、余剰PCのUbuntu再生、NocoDB＋Geminiによる内製AIポータル、物理インターロック設計まで、現場と経営数字の両面から筋を通した実装記録を1冊に体系化しました。各章末に実務点検リストを収録しています。
+    </p>
+    <div class="kdp-actions">
+      <a href={amazonUrl} class="kdp-btn" target="_blank" rel="noopener noreferrer">
+        Amazonで詳細・試し読みを見る
+      </a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .kdp-book-card {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #1e3a8a;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin: 2.5rem 0;
+  }
+  .kdp-book-cover img {
+    display: block;
+    width: 130px;
+    height: auto;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+    border-radius: 3px;
+  }
+  .kdp-book-body {
+    flex: 1;
+  }
+  .kdp-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    background: #dbeafe;
+    padding: 0.15rem 0.6rem;
+    border-radius: 4px;
+    margin-bottom: 0.4rem;
+  }
+  .kdp-title {
+    font-size: 1.1rem;
+    line-height: 1.4;
+    margin: 0 0 0.5rem 0;
+    color: #0f172a;
+  }
+  .kdp-title span {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+    margin-top: 0.2rem;
+  }
+  .kdp-desc {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0 0 0.9rem 0;
+  }
+  .kdp-btn {
+    display: inline-block;
+    background: #b45309;
+    color: #ffffff !important;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 0.55rem 1.1rem;
+    border-radius: 5px;
+  }
+  .kdp-btn:hover {
+    background: #92400e;
+  }
+  @media (max-width: 640px) {
+    .kdp-book-card {
+      flex-direction: column;
+      text-align: center;
+      padding: 1.2rem;
+    }
+    .kdp-book-cover img {
+      width: 140px;
+      margin: 0 auto;
+    }
+  }
+</style>

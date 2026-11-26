@@ -993,6 +993,16 @@ function cms_render_article_page($post, $prevPost = null, $nextPost = null)
         $ctaCategory = $cm[1];
     }
     $simCtaHtml = cms_render_simulation_cta_card($ctaCategory);
+    $bookPromoHtml = '<aside class="kdp-book-card" aria-label="著書のご案内">'
+        . '<div class="kdp-book-cover"><a href="https://www.amazon.co.jp/dp/B0GX2XRKNC/" target="_blank" rel="noopener noreferrer">'
+        . '<img src="/images/books/kdp-vol1-cover.jpg" alt="ひとり情シスの「脱ロックイン」実践録 表紙" width="140" height="210" loading="lazy">'
+        . '</a></div>'
+        . '<div class="kdp-book-body">'
+        . '<span class="kdp-badge">著書（Kindle版 980円 ／ Unlimited読み放題対応）</span>'
+        . '<h3 class="kdp-title">ひとり情シスの「脱ロックイン」実践録<span>――月額課金に頼らず手組みする、中小企業のAIナレッジ＆堅牢インフラ設計</span></h3>'
+        . '<p class="kdp-desc">単一クラウド依存からの冗長化、余剰PCのUbuntu再生、NocoDB＋Geminiによる内製AIポータル、物理インターロック設計まで、現場と経営数字の両面から筋を通した実装記録を1冊に体系化しました。各章末に実務点検リストを収録しています。</p>'
+        . '<div class="kdp-actions"><a href="https://www.amazon.co.jp/dp/B0GX2XRKNC/" class="kdp-btn" target="_blank" rel="noopener noreferrer">Amazonで詳細・試し読みを見る</a></div>'
+        . '</div></aside>';
 
     $mainHtml = '<article class="post-article"> <header class="post-header"> <a href="/category/'
         . cms_escape_html($post['category'])
@@ -1013,6 +1023,8 @@ function cms_render_article_page($post, $prevPost = null, $nextPost = null)
         . ' <div class="post-body"> '
         . $bodyHtml
         . ' </div> '
+        . $bookPromoHtml
+        . ' '
         . $simCtaHtml
         . ' '
         . $navHtml
