@@ -51,6 +51,17 @@ draft: false
 <p>▶ <a href="https://px.a8.net/svt/ejp?a8mat=4BGS1B+CC5IOY+35XE+6DZBM" rel="nofollow">個人事業主向けのクラウド確定申告ソフトはこちら</a><img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4BGS1B+CC5IOY+35XE+6DZBM" alt=""></p>
 </aside>
 
+## 【現場DXの実務メモ】大容量の空撮写真・点群データの保管コストを抑える
+
+ドローン測量や現場記録の業務では、1回の案件で数十GB〜数百GB単位の高精細写真・動画・点群データが積み上がります。これらをすべて従量課金のクラウドストレージへ上げ続けると、案件が増えるほど通信時間と月額保管料が経営を圧迫します。現場から持ち帰った一次データをまず社内・事務所の高速なローカルNASへ集約し、必要な成果物だけをクラウド経由で共有するハイブリッド構成を採ることで、転送待ちのストレスと固定費の両方を抑えられます。
+
+10GbE高速通信や大容量RAID構成に対応した最新の省電力NASを検討される際は、以下も参考にしてみてください。
+
+<div class="affiliate-box">
+<a href="https://px.a8.net/svt/ejp?a8mat=4BGTLQ+CM9VZ6+5ZH8+5YRHE" rel="nofollow">【UGREEN NAS公式ストア】</a>
+<img border="0" width="1" height="1" src="https://www15.a8.net/0.gif?a8mat=4BGTLQ+CM9VZ6+5ZH8+5YRHE" alt="">
+</div>
+
 ## あわせて読みたい関連記事
 
 - [地方の現場に寄り添うDX 1人情シスが「一斉講習」を捨て、マンツーマンで仕掛ける生成AI変革](/archives/796)

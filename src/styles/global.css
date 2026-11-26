@@ -571,7 +571,9 @@ img {
 }
 
 /* A8.net等の1x1トラッキングピクセル保護用 */
-img[width="1"][height="1"] {
+img[width="1"][height="1"],
+.affiliate-box img[width="1"],
+.a8-pixel {
   display: inline !important;
   width: 1px !important;
   height: 1px !important;
