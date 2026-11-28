@@ -865,7 +865,7 @@ function cms_render_base_layout($params)
         $headExtra = "\n" . '<script type="application/ld+json">' . $jsonLd . '</script>';
     }
 
-    return '<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="text-scale" content="scale"><title>'
+    return '<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="text-scale" content="scale"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" type="image/png" href="/favicon-48x48.png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><title>'
         . cms_escape_html($pageTitle)
         . '</title><meta name="description" content="'
         . cms_escape_html($description)
