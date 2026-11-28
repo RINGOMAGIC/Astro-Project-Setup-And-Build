@@ -232,30 +232,51 @@ export async function runDeploy(options = {}, onLog = () => {}) {
   );
 
   // =========================================================================
-  // Step 2: ローカルGitへ自動ステージング＆コミット
+  // Step 2: ローカルGitへ自動ステージング＆コミット ＆ GitHub自動Push (origin/main)
   // =========================================================================
-  recordStep(2, 'ローカルGit 自動ステージング＆コミット', 'running');
+  recordStep(2, 'ローカルGit 自動コミット＆GitHub自動Push', 'running');
   const statusRes = execCmd('git', ['status', '--porcelain']);
   if (!statusRes.ok) {
-    recordStep(2, 'ローカルGit 自動ステージング＆コミット', 'error', statusRes.stderr || statusRes.error);
+    recordStep(2, 'ローカルGit 自動コミット＆GitHub自動Push', 'error', statusRes.stderr || statusRes.error);
     return { ok: false, abortedAtStep: 2, steps, logs: logLines.join('\n') };
   }
 
-  if (statusRes.stdout.length === 0) {
-    recordStep(2, 'ローカルGit 自動ステージング＆コミット', 'success', '変更差分なし（最新コミット状態）');
-  } else {
+  let commitSummary = '変更差分なし（最新コミット状態）';
+  if (statusRes.stdout.length > 0) {
     const addRes = execCmd('git', ['add', '-A']);
     const commitRes = execCmd('git', ['commit', '-m', commitMessage]);
     if (!addRes.ok || !commitRes.ok) {
       recordStep(
         2,
-        'ローカルGit 自動ステージング＆コミット',
+        'ローカルGit 自動コミット＆GitHub自動Push',
         'error',
         `Gitコミット失敗:\n${commitRes.stderr || addRes.stderr}`
       );
       return { ok: false, abortedAtStep: 2, steps, logs: logLines.join('\n') };
     }
-    recordStep(2, 'ローカルGit 自動ステージング＆コミット', 'success', `コミット完了: "${commitMessage}"`);
+    commitSummary = `コミット完了: "${commitMessage}"`;
+  }
+
+  const remoteRes = execCmd('git', ['remote']);
+  if (remoteRes.ok && remoteRes.stdout.split(/\r?\n/).includes('origin')) {
+    const pushRes = execCmd('git', ['push', 'origin', 'HEAD:main'], { timeout: 120000 });
+    if (pushRes.ok) {
+      recordStep(
+        2,
+        'ローカルGit 自動コミット＆GitHub自動Push',
+        'success',
+        `${commitSummary} | GitHub Push完了 (origin/main)`
+      );
+    } else {
+      recordStep(
+        2,
+        'ローカルGit 自動コミット＆GitHub自動Push',
+        'warning',
+        `${commitSummary} | GitHub Push警告（さくら本番転送は続行します）: ${pushRes.stderr || pushRes.error}`
+      );
+    }
+  } else {
+    recordStep(2, 'ローカルGit 自動コミット＆GitHub自動Push', 'success', commitSummary);
   }
 
   // =========================================================================
