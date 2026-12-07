@@ -861,8 +861,11 @@ function cms_render_base_layout($params)
     $year = date('Y');
 
     $headExtra = '';
+    if (!empty($params['noindex'])) {
+        $headExtra .= '<meta name="robots" content="noindex, follow">';
+    }
     if ($jsonLd !== '') {
-        $headExtra = "\n" . '<script type="application/ld+json">' . $jsonLd . '</script>';
+        $headExtra .= "\n" . '<script type="application/ld+json">' . $jsonLd . '</script>';
     }
 
     return '<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="text-scale" content="scale"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" type="image/png" href="/favicon-48x48.png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><title>'
@@ -1138,6 +1141,7 @@ function cms_render_category_page($catSlug, $catLabel, $catPosts)
         'title' => 'カテゴリー：' . $catLabel,
         'description' => 'ASKD AI Reportの「' . $catLabel . '」に関する検証レポート・実践記事一覧です。',
         'canonicalPath' => '/category/' . $catSlug,
+        'noindex' => true,
         'mainHtml' => $mainHtml,
     ));
 }
@@ -1251,19 +1255,14 @@ function cms_rebuild_all_static_files()
     foreach ($ascPublished as $p) {
         $urls[] = CMS_SITE_URL . '/archives/' . $p['postId'];
     }
-    $catSlugs = array_keys($categories);
-    sort($catSlugs);
-    foreach ($catSlugs as $cSlug) {
-        $urls[] = CMS_SITE_URL . '/category/' . $cSlug;
-    }
     $urls[] = CMS_SITE_URL . '/contact';
     $urls[] = CMS_SITE_URL . '/privacy';
     $urls[] = CMS_SITE_URL . '/profile';
     $urls[] = CMS_SITE_URL . '/sim';
+    $urls[] = CMS_SITE_URL . '/sim/ai-payment';
     $urls[] = CMS_SITE_URL . '/sim/backoffice-roi';
     $urls[] = CMS_SITE_URL . '/sim/cloud-tco';
     $urls[] = CMS_SITE_URL . '/sim/security-governance';
-    $urls[] = CMS_SITE_URL . '/simulation';
 
     $urlNodes = array();
     foreach ($urls as $u) {

@@ -334,7 +334,7 @@ export async function runDeploy(options = {}, onLog = () => {}) {
     `cd "${remoteDir}"`,
     'rm -rf _astro',
     'tar -xzf deploy-code.tar.gz',
-    'rm -f deploy-code.tar.gz deploy-code.zip',
+    'rm -f deploy-code.tar.gz deploy-code.zip simulation.html',
     'if command -v php >/dev/null 2>&1; then',
     '  php -l sakura-cms.php',
     '  php -l admin.php',

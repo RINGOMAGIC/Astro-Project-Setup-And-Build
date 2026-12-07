@@ -29,6 +29,7 @@ const { categoryLabel, posts } = Astro.props;
 <BaseLayout
   title={`カテゴリー：${categoryLabel}`}
   description={`ASKD AI Reportの「${categoryLabel}」に関する検証レポート・実践記事一覧です。`}
+  noindex={true}
 >
   <section class="page-article">
     <header class="page-header">

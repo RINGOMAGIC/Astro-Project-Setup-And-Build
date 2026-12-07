@@ -427,7 +427,7 @@ function main() {
     'profile.html',
     'privacy.html',
     'contact.html',
-    'simulation.html',
+    'sim/ai-payment.html',
     'sim.html',
     'sim/index.html',
     'sim/cloud-tco.html',
