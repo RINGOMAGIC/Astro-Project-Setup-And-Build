@@ -888,7 +888,7 @@ function cms_render_base_layout($params)
         . $headExtra
         . '</head> <body> <header class="site-header"> <div class="container header-inner"> <a href="/" class="site-logo">ASKD AI Report</a> <nav class="site-nav"> <a href="/category/dx-practice">現場DX実践記</a> <a href="/category/tech-infra">テクニカル・AI基盤</a> <a href="/category/business-governance">経営・ガバナンス</a> <a href="/sim">試算・検証ラボ</a> <a href="/profile">運営者情報</a> </nav> </div> </header> <main class="container main-content"> '
         . $mainHtml
-        . ' </main> <footer class="site-footer"> <div class="container footer-inner"> <div class="footer-brand"> <strong>ASKD AI Report</strong> <p>現場・経営・未来を結ぶ、持続可能なIT実装の記録</p> </div> <div class="footer-links"> <a href="/sim">試算・検証ラボ</a> <a href="/profile">運営者プロフィール</a> <a href="https://note.com/ringomagic/" target="_blank" rel="noopener">note</a> <a href="/privacy">プライバシーポリシー</a> <a href="/contact">お問い合わせ</a> </div> <p class="copyright">&copy; '
+        . ' </main> <footer class="site-footer"> <div class="container footer-inner"> <div class="footer-brand"> <strong>ASKD AI Report</strong> <p>現場・経営・未来を結ぶ、持続可能なIT実装の記録</p> </div> <div class="footer-links"> <a href="/sim">試算・検証ラボ</a> <a href="/profile">運営者プロフィール</a> <a href="/profile#books">著書一覧</a> <a href="https://note.com/ringomagic/" target="_blank" rel="noopener">note</a> <a href="/privacy">プライバシーポリシー</a> <a href="/contact">お問い合わせ</a> </div> <p class="copyright">&copy; '
         . $year
         . ' ASKD AI Report. All rights reserved.</p> </div> </footer> </body></html>';
 }
@@ -996,16 +996,6 @@ function cms_render_article_page($post, $prevPost = null, $nextPost = null)
         $ctaCategory = $cm[1];
     }
     $simCtaHtml = cms_render_simulation_cta_card($ctaCategory);
-    $bookPromoHtml = '<aside class="kdp-book-card" aria-label="著書のご案内">'
-        . '<div class="kdp-book-cover"><a href="https://www.amazon.co.jp/dp/B0GX2XRKNC/" target="_blank" rel="noopener noreferrer">'
-        . '<img src="/images/books/kdp-vol1-cover.jpg" alt="ひとり情シスの「脱ロックイン」実践録 表紙" width="140" height="210" loading="lazy">'
-        . '</a></div>'
-        . '<div class="kdp-book-body">'
-        . '<span class="kdp-badge">著書（Kindle版 980円 ／ Unlimited読み放題対応）</span>'
-        . '<h3 class="kdp-title">ひとり情シスの「脱ロックイン」実践録<span>――月額課金に頼らず手組みする、中小企業のAIナレッジ＆堅牢インフラ設計</span></h3>'
-        . '<p class="kdp-desc">単一クラウド依存からの冗長化、余剰PCのUbuntu再生、NocoDB＋Geminiによる内製AIポータル、物理インターロック設計まで、現場と経営数字の両面から筋を通した実装記録を1冊に体系化しました。各章末に実務点検リストを収録しています。</p>'
-        . '<div class="kdp-actions"><a href="https://www.amazon.co.jp/dp/B0GX2XRKNC/" class="kdp-btn" target="_blank" rel="noopener noreferrer">Amazonで詳細・試し読みを見る</a></div>'
-        . '</div></aside>';
 
     $mainHtml = '<article class="post-article"> <header class="post-header"> <a href="/category/'
         . cms_escape_html($post['category'])
@@ -1026,14 +1016,12 @@ function cms_render_article_page($post, $prevPost = null, $nextPost = null)
         . ' <div class="post-body"> '
         . $bodyHtml
         . ' </div> '
-        . $bookPromoHtml
-        . ' '
         . $simCtaHtml
         . ' '
         . $navHtml
-        . ' <aside class="author-box"> <h2>この記事を書いた人</h2> <p> <strong>ギークおじ（ASKD AI Report 編集部）</strong><br>'
+        . ' <aside class="author-box"> <h2>この記事を書いた人</h2> <p> <strong>ギークおじ（ASKD AI Report 運営者）</strong><br>'
         . '大規模基幹システム・ネットワーク基盤の設計構築から、地域交通・商業施設グループ企業の役員・CIOとしてのIT統括・M&amp;A/PMI・BCP策定、現在のインフラ・建設設計関連企業におけるIT戦略・サイバーセキュリティ統括まで、約40年にわたりIT現場と経営の双方に従事。机上の理想論ではなく、現場で無理なく機能し続ける実装を検証・発信しています。'
-        . '</p> <p class="author-links"> <a href="/profile">詳しいプロフィール</a> / <a href="https://note.com/ringomagic/" target="_blank" rel="noopener">note</a> </p> </aside> </article>';
+        . '</p> <div class="author-books-note"><p class="author-books-heading">運営者著書：『ひとり情シス実践録』シリーズ（全3巻・Amazon Kindleにて公開中）— <a href="/profile#books">出版実績・各巻の解説を見る</a></p><p class="author-books-links"><a href="https://www.amazon.co.jp/dp/B0GX2XRKNC" target="_blank" rel="noopener noreferrer nofollow">第1巻：脱ロックイン実践録</a> / <a href="https://www.amazon.co.jp/dp/B0HWZ1R8MS" target="_blank" rel="noopener noreferrer nofollow">第2巻：ステルスDX実践録</a> / <a href="https://www.amazon.co.jp/dp/B0HTY3BF6D" target="_blank" rel="noopener noreferrer nofollow">第3巻：脱・お絵描きExcel実践録</a></p></div> <p class="author-links"> <a href="/profile">詳しいプロフィール</a> / <a href="/profile#books">著書一覧（全3巻）</a> / <a href="https://note.com/ringomagic/" target="_blank" rel="noopener">note</a> </p> </aside> </article>';
 
     $canonicalUrl = CMS_SITE_URL . '/archives/' . $post['postId'];
     $ldData = array(

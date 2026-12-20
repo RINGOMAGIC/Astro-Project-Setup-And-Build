@@ -610,81 +610,161 @@ img[width="1"][height="1"],
   margin: 0.4rem 0;
 }
 
-/* KDP Book Promo Card (グローバル・SAKURA CMS再生成時共通スタイル) */
-.kdp-book-card {
+/* E-E-A-T 著書・出版実績シリーズカード（外部画像不使用・ダークネイビー×アンバー／ティール） */
+.book-series-section {
+  margin: 2.5rem 0 2.75rem;
+}
+
+.book-series-lead {
+  color: var(--color-text-muted);
+  margin-bottom: 1.35rem;
+}
+
+.book-series-list {
   display: flex;
-  gap: 1.5rem;
-  align-items: center;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.book-series-card {
   background: #f8fafc;
   border: 1px solid #cbd5e1;
-  border-left: 4px solid #1e3a8a;
+  border-left: 5px solid #0f172a;
   border-radius: 8px;
-  padding: 1.25rem 1.5rem;
-  margin: 2.5rem 0;
+  padding: 1.25rem 1.45rem;
 }
-.kdp-book-cover img {
-  display: block;
-  width: 130px;
-  height: auto;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
-  border-radius: 3px;
+
+.book-series-card.vol-amber {
+  border-left-color: #d97706;
 }
-.kdp-book-body {
-  flex: 1;
+
+.book-series-card.vol-teal {
+  border-left-color: #0f766e;
 }
-.kdp-badge {
+
+.book-series-card.vol-navy {
+  border-left-color: #1e3a8a;
+}
+
+.book-series-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.6rem;
+}
+
+.book-vol-badge {
   display: inline-block;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  color: #1e3a8a;
-  background: #dbeafe;
-  padding: 0.15rem 0.6rem;
+  color: #ffffff;
+  background: #0f172a;
+  padding: 0.16rem 0.65rem;
   border-radius: 4px;
-  margin-bottom: 0.4rem;
+  letter-spacing: 0.04em;
 }
-.kdp-title {
-  font-size: 1.1rem;
-  line-height: 1.4;
-  margin: 0 0 0.5rem 0;
-  color: #0f172a;
-}
-.kdp-title span {
-  display: block;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #334155;
-  margin-top: 0.2rem;
-}
-.kdp-desc {
-  font-size: 0.88rem;
-  line-height: 1.6;
-  color: #475569;
-  margin: 0 0 0.9rem 0;
-}
-.kdp-btn {
-  display: inline-block;
+
+.book-series-card.vol-amber .book-vol-badge {
   background: #b45309;
-  color: #ffffff !important;
-  font-size: 0.88rem;
+}
+
+.book-series-card.vol-teal .book-vol-badge {
+  background: #0f766e;
+}
+
+.book-series-card.vol-navy .book-vol-badge {
+  background: #1e3a8a;
+}
+
+.book-pub-date {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.book-cat-note {
+  font-size: 0.75rem;
+  color: #334155;
+  background: #e2e8f0;
+  padding: 0.12rem 0.55rem;
+  border-radius: 4px;
+}
+
+.book-series-title {
+  font-size: 1.04rem !important;
+  line-height: 1.55 !important;
+  color: #0f172a !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 0 0.55rem 0 !important;
+}
+
+.book-series-desc {
+  font-size: 0.9rem;
+  line-height: 1.72;
+  color: #334155;
+  margin: 0 0 0.95rem 0 !important;
+}
+
+.book-series-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.84rem;
+}
+
+.book-author-label {
+  color: #475569;
+  font-weight: 600;
+}
+
+.book-amazon-link {
+  display: inline-block;
   font-weight: 700;
-  text-decoration: none;
-  padding: 0.55rem 1.1rem;
+  color: #0f172a;
+  background: #e2e8f0;
+  border: 1px solid #94a3b8;
+  padding: 0.35rem 0.85rem;
   border-radius: 5px;
+  text-decoration: none;
 }
-.kdp-btn:hover {
-  background: #92400e;
+
+.book-amazon-link:hover {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
 }
-@media (max-width: 640px) {
-  .kdp-book-card {
-    flex-direction: column;
-    text-align: center;
-    padding: 1.2rem;
-  }
-  .kdp-book-cover img {
-    width: 140px;
-    margin: 0 auto;
-  }
+
+/* 記事下部プロフィール枠内の控えめな著書案内 */
+.author-books-note {
+  margin: 0.95rem 0 0.85rem;
+  padding: 0.8rem 1rem;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid #1e3a8a;
+  border-radius: 5px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.author-books-heading {
+  margin: 0 0 0.3rem 0 !important;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.author-books-links {
+  margin: 0 !important;
+  color: var(--color-text-muted);
+}
+
+.author-books-links a {
+  color: #1e3a8a;
 }
 
 /* Author Box */

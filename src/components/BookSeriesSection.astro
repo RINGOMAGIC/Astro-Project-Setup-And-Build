@@ -1,0 +1,69 @@
+---
+const books = [
+  {
+    vol: '第1巻',
+    published: '2026年11月刊',
+    accentClass: 'vol-amber',
+    title: '『ひとり情シスの「脱ロックイン」実践録：月額課金に頼らず手組みする、中小企業のAIナレッジ＆堅牢インフラ設計』',
+    url: 'https://www.amazon.co.jp/dp/B0GX2XRKNC',
+    categoryLink: '/sim/cloud-tco',
+    categoryNote: 'tech-infra・5年TCOシミュレーター連動',
+    description:
+      '高額なクラウド拡張や単一ベンダー依存から抜け出し、手元の機器・国産サーバー・マルチクラウドを組み合わせて5年総コスト（TCO）と事業継続性を両立させるインフラ設計の実践記録です（当サイトの tech-infra カテゴリおよび5年TCOシミュレーターと連動）。',
+  },
+  {
+    vol: '第2巻',
+    published: '2026年12月刊',
+    accentClass: 'vol-teal',
+    title: '『意識改革を諦めたひとり情シスの「ステルスDX」実践録：〜波風立てずに共有ExcelをWeb・DB化し、気づけば進化している会社をつくる〜』',
+    url: 'https://www.amazon.co.jp/dp/B0HWZ1R8MS',
+    categoryLink: '/category/business-governance',
+    categoryNote: 'business-governance / dx-practice 連動',
+    description:
+      '前例踏襲が根強い組織で「意識改革」や横文字の説得を手放し、余剰PCのUbuntuサーバー化と権限・通信制御によって裏側から静かに業務基盤を作り変える全体戦略と統制の記録です（business-governance / dx-practice カテゴリと連動）。',
+  },
+  {
+    vol: '第3巻',
+    published: '2026年12月刊',
+    accentClass: 'vol-navy',
+    title: '『ひとり情シスの「脱・お絵描きExcel」実践録：セル結合2,264箇所・手引き線1,774本の非効率で危険な共有表を、生成AI×オンプレDBで5日間で過去にする』',
+    url: 'https://www.amazon.co.jp/dp/B0HTY3BF6D',
+    categoryLink: '/sim/backoffice-roi',
+    categoryNote: 'dx-practice・投資回収ROIシミュレーター連動',
+    description:
+      '外注見積もり数百万円規模の業務システムを、生成AI駆動開発とオンプレミスDB（Ubuntu＋NocoDB＋PostgreSQL）で内製し、五重の安全装置と夜間オフラインHTML退避（BCP）を備えて5日間で現場移行させた実装ドキュメントです（dx-practice カテゴリおよび投資回収ROIシミュレーターと連動）。',
+  },
+];
+---
+
+<section id="books" class="book-series-section" aria-labelledby="heading-books">
+  <h2 id="heading-books">著書・出版実績（『ひとり情シス実践録』シリーズ）</h2>
+  <p class="book-series-lead">
+    運営者・<strong>ギークおじ（ASKD AI Report 運営者）</strong>が、当サイトで検証してきたインフラ設計・ステルスDX・生成AI×オンプレDB内製の実務知見を体系化し、Amazon Kindleにて全3巻のシリーズとして出版しています。各巻は当サイトの検証記事や試算シミュレーターと連動しており、現場の実装手順や5年総コストの判断材料として参照いただけます。
+  </p>
+
+  <div class="book-series-list">
+    {books.map((book) => (
+      <article class={`book-series-card ${book.accentClass}`}>
+        <div class="book-series-meta">
+          <span class="book-vol-badge">{book.vol}</span>
+          <span class="book-pub-date">{book.published}</span>
+          <span class="book-cat-note">{book.categoryNote}</span>
+        </div>
+        <h3 class="book-series-title">{book.title}</h3>
+        <p class="book-series-desc">{book.description}</p>
+        <div class="book-series-footer">
+          <span class="book-author-label">著者：ギークおじ（ASKD AI Report 運営者）</span>
+          <a
+            href={book.url}
+            class="book-amazon-link"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+          >
+            Amazon Kindleで書誌情報を見る &rarr;
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

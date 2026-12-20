@@ -2,7 +2,6 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SimulationCtaCard from '../../components/SimulationCtaCard.astro';
-import BookPromoCard from '../../components/BookPromoCard.astro';
 import { CATEGORIES } from '../../content.config';
 
 export async function getStaticPaths() {
@@ -50,18 +49,28 @@ const ctaCategory = (ctaMatch ? ctaMatch[1] : post.data.category) as keyof typeo
       <Content />
     </div>
 
-    <BookPromoCard />
-
     <SimulationCtaCard category={ctaCategory} />
 
     <aside class="author-box">
       <h2>この記事を書いた人</h2>
       <p>
-        <strong>ギークおじ（ASKD AI Report 編集部）</strong><br />
+        <strong>ギークおじ（ASKD AI Report 運営者）</strong><br />
         大規模基幹システム・ネットワーク基盤の設計構築から、地域交通・商業施設グループ企業の役員・CIOとしてのIT統括・M&amp;A/PMI・BCP策定、現在のインフラ・建設設計関連企業におけるIT戦略・サイバーセキュリティ統括まで、約40年にわたりIT現場と経営の双方に従事。机上の理想論ではなく、現場で無理なく機能し続ける実装を検証・発信しています。
       </p>
+      <div class="author-books-note">
+        <p class="author-books-heading">
+          運営者著書：『ひとり情シス実践録』シリーズ（全3巻・Amazon Kindleにて公開中）—
+          <a href="/profile#books">出版実績・各巻の解説を見る</a>
+        </p>
+        <p class="author-books-links">
+          <a href="https://www.amazon.co.jp/dp/B0GX2XRKNC" target="_blank" rel="noopener noreferrer nofollow">第1巻：脱ロックイン実践録</a> /
+          <a href="https://www.amazon.co.jp/dp/B0HWZ1R8MS" target="_blank" rel="noopener noreferrer nofollow">第2巻：ステルスDX実践録</a> /
+          <a href="https://www.amazon.co.jp/dp/B0HTY3BF6D" target="_blank" rel="noopener noreferrer nofollow">第3巻：脱・お絵描きExcel実践録</a>
+        </p>
+      </div>
       <p class="author-links">
         <a href="/profile">詳しいプロフィール</a> /
+        <a href="/profile#books">著書一覧（全3巻）</a> /
         <a href="https://note.com/ringomagic/" target="_blank" rel="noopener">note</a>
       </p>
     </aside>
