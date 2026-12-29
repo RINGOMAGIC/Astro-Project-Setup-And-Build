@@ -62,6 +62,6 @@ draft: false
 [SIMULATION_CTA:dx-practice]
 
 参照元・一次情報ソース：
-- [共有ドライブの使用を開始する | Google Workspace 管理者ヘルプ](https://support.google.com/a/users/answer/9310351)
-- [Google Workspace 監査と調査ログの公式ヘルプ | Google Workspace 管理者ヘルプ](https://support.google.com/a/answer/4579579)
+- [管理者として共有ドライブを管理する | Google Workspace 管理者ヘルプ](https://knowledge.workspace.google.com/admin/drive/manage-shared-drives-as-an-admin?hl=ja)
+- [管理ログイベント（監査ログ） | Google Workspace 管理者ヘルプ](https://knowledge.workspace.google.com/admin/reports/admin-log-events?hl=ja)
 - [中小企業の情報セキュリティ対策ガイドライン | IPA 独立行政法人 情報処理推進機構](https://www.ipa.go.jp/security/guide/sme/index.html)

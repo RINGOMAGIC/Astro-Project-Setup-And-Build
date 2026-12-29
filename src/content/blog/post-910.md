@@ -54,4 +54,4 @@ draft: false
 参照元・一次情報ソース：
 - [中小企業の情報セキュリティ対策ガイドライン | IPA 独立行政法人 情報処理推進機構](https://www.ipa.go.jp/security/guide/sme/index.html)
 - [Ubuntu Server リリースとサポートライフサイクル | Canonical](https://ubuntu.com/about/release-cycle)
-- [Google Workspace ストレージの仕組みと管理ガイド | Google Workspace 管理者ヘルプ](https://support.google.com/a/answer/9214707)
+- [Google Workspace のストレージに関するよくある質問（管理者向け） | Google Workspace 管理者ヘルプ](https://knowledge.workspace.google.com/admin/storage/google-workspace-storage-faq-for-admins?hl=ja)

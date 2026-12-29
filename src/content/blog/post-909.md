@@ -49,6 +49,6 @@ draft: false
 [SIMULATION_CTA:dx-practice]
 
 **参照元・一次情報ソース**
-* [河川砂防技術基準 | 国土交通省 水管理・国土保全局](https://www.mlit.go.jp/river/shishin_guideline/gijutsu/gijutsukijunn/)
-* [Google Workspace 版 Gemini の概要とデータ保護 | Google Workspace](https://workspace.google.com/intl/ja/products/gemini/)
+* [河川・砂防等の指針・ガイドライン等 | 国土交通省 水管理・国土保全局](https://www.mlit.go.jp/river/shishin_guideline/)
+* [Google Workspace のビジネス向け AI ツール（Gemini） | Google Workspace](https://workspace.google.com/intl/ja/solutions/ai/)
 * [Gemini API ドキュメント（推論モデル仕様・料金） | Google AI for Developers](https://ai.google.dev/gemini-api/docs)
