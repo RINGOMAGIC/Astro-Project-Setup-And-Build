@@ -4,7 +4,7 @@ title: "Outlook3日間障害で転換した脱Microsoft一極依存と冗長化�
 description: "Outlook等のメール障害が約3日間続いた事案を機に、Exchange完全移行を見直して国産サーバーPOP・Gmail・M365の3系統分散とUbuntu再利用へ舵を切ったバックオフィス冗長化の実践記録です。"
 pubDate: 2026-11-23
 category: "tech-infra"
-heroImage: "/images/posts/20261123-215426-microsoft365-outage-bcp-eyecatch.jpg"
+heroImage: "/images/posts/post-903-hero.webp"
 draft: false
 ---
 

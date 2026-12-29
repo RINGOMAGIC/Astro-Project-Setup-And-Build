@@ -24,13 +24,20 @@ interface Props {
 }
 
 const { category } = Astro.props;
+const isReviewMode = Boolean((monetizeData as Record<string, unknown>).adsenseReviewMode);
 const item = monetizeData[category] as CategoryMonetize;
 
-const aspA8Html = typeof item.asp.a8Html === 'string' ? item.asp.a8Html : '';
-const tplA8Html = typeof item.template.a8Html === 'string' ? item.template.a8Html : '';
+const rawAspA8Html = typeof item.asp.a8Html === 'string' ? item.asp.a8Html : '';
+const rawTplA8Html = typeof item.template.a8Html === 'string' ? item.template.a8Html : '';
 
-const isAspPending = !aspA8Html.trim() && item.asp.url.startsWith('#pending-');
-const isTemplatePending = !tplA8Html.trim() && item.template.url.startsWith('#pending-');
+const aspA8Html = isReviewMode && /a8\.net/i.test(rawAspA8Html) ? '' : rawAspA8Html;
+const tplA8Html = isReviewMode && /a8\.net/i.test(rawTplA8Html) ? '' : rawTplA8Html;
+
+const aspUrl = isReviewMode && /a8\.net/i.test(item.asp.url) ? '#pending-asp-review' : item.asp.url;
+const tplUrl = isReviewMode && /a8\.net/i.test(item.template.url) ? '#pending-tpl-review' : item.template.url;
+
+const isAspPending = !aspA8Html.trim() && aspUrl.startsWith('#pending-');
+const isTemplatePending = !tplA8Html.trim() && tplUrl.startsWith('#pending-');
 ---
 
 <aside class="monetize-dark-box" aria-label="実務検討リソース・関連資料">
@@ -65,7 +72,7 @@ const isTemplatePending = !tplA8Html.trim() && item.template.url.startsWith('#pe
             公式比較・資料請求窓口（公開準備中）
           </span>
         ) : (
-          <a href={item.asp.url} target="_blank" rel="noopener noreferrer" class="monetize-btn-active">
+          <a href={aspUrl} target="_blank" rel="noopener noreferrer" class="monetize-btn-active">
             公式比較・資料請求ページを見る &rarr;
           </a>
         )}
@@ -91,7 +98,7 @@ const isTemplatePending = !tplA8Html.trim() && item.template.url.startsWith('#pe
             実務ひな形・テンプレート詳細（公開準備中）
           </span>
         ) : (
-          <a href={item.template.url} target="_blank" rel="noopener noreferrer" class="monetize-btn-active">
+          <a href={tplUrl} target="_blank" rel="noopener noreferrer" class="monetize-btn-active">
             実務ひな形・テンプレートを見る &rarr;
           </a>
         )}

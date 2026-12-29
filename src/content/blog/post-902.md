@@ -4,7 +4,7 @@ title: "自分の「思い込み」に冷や水を浴びせてくれる相棒 �
 description: "Googleの最上位推論モデル「Gemini 4 Carbon」をプロジェクト管理のリスク洗い出しと長期の自己資産設計に投入した実録レポート。徹底探索型の思考プロセスとセキュリティ監査譲りの検証力が、実務家の正常性バイアスやBCPの死角をどう炙り出すのかを紐解きます。"
 pubDate: 2026-11-22
 category: "tech-infra"
-heroImage: "/images/posts/20261122-093159-gemini_generated_image_p5l9egp5l9egp5l9.jpg"
+heroImage: "/images/posts/post-902-hero.webp"
 draft: false
 ---
 

@@ -4,7 +4,7 @@ title: "256GB業務PCが限界を迎える理由と端末復元・BitLocker運�
 description: "Windows 11のポイントインタイム・リストア要件が突きつけた256GB端末の限界と、復元時のローカルデータ消失やBitLocker回復キー閉じ込めを防ぐ端末調達・保管設計を整理します。"
 pubDate: 2026-11-23
 category: "tech-infra"
-heroImage: "/images/posts/20261124-071450-windows11-200gb-storage-eyecatch.jpg"
+heroImage: "/images/posts/post-904-hero.webp"
 draft: false
 ---
 

@@ -4,7 +4,7 @@ title: "Gemini 4 Carbonを土木設計の照査業務に活かす実装術と採
 description: "建設コンサルタントの道路・砂防・港湾設計において、推論特化型のGemini 4 Carbonを検図・照査の壁打ち相手として安全に組み込む手順を解説。専用SaaSとの5年コスト比較や推測補完を防ぐ専用スキル（旧Gem）設計、BCP手順まで網羅します。"
 pubDate: 2026-12-07
 category: "dx-practice"
-heroImage: "/images/posts/gemini-4-carbon-civil-design-hero.jpg"
+heroImage: "/images/posts/post-909-hero.webp"
 draft: false
 ---
 
