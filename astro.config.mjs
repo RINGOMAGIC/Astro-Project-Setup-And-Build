@@ -45,6 +45,12 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404') && !page.includes('/category/'),
+      serialize: (item) => {
+        if (item.url === 'https://askd-ai.com/sim') {
+          return { ...item, url: 'https://askd-ai.com/sim/' };
+        }
+        return item;
+      },
     }),
   ],
 });

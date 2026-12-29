@@ -25,7 +25,7 @@ RewriteRule ^feed/?$ / [R=301,L]
 RewriteRule ^.*/feed/?$ / [R=301,L]
 RewriteRule ^author/.*$ /profile [R=301,L]
 RewriteRule ^privacy-policy/?$ /privacy [R=301,L]
-RewriteRule ^simulation(\.html)?/?$ /sim [R=301,L]
+RewriteRule ^simulation(\.html)?/?$ /sim/ [R=301,L]
 
 # 3. 旧サイトマップから新サイトマップへ301転送
 RewriteRule ^wp-sitemap.*\.xml$ /sitemap-index.xml [R=301,L]

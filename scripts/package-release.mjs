@@ -238,12 +238,12 @@ function syncMarkdownAndSitemapToDist() {
   if (fs.existsSync(sitemap0)) {
     fs.copyFileSync(sitemap0, sitemapMain);
   }
-  // 3. dist/sim.html を dist/sim/index.html としても配置（Apache DirectoryIndex 互換用）
+  // 3. dist/sim.html を dist/sim/index.html へ移動（Apache /sim/ 直接 200 OK・重複排除）
   const simHubHtml = path.join(DIST_DIR, 'sim.html');
   const simDirIndex = path.join(DIST_DIR, 'sim', 'index.html');
   if (fs.existsSync(simHubHtml)) {
     fs.mkdirSync(path.join(DIST_DIR, 'sim'), { recursive: true });
-    fs.copyFileSync(simHubHtml, simDirIndex);
+    fs.renameSync(simHubHtml, simDirIndex);
   }
 }
 
@@ -428,7 +428,6 @@ function main() {
     'privacy.html',
     'contact.html',
     'sim/ai-payment.html',
-    'sim.html',
     'sim/index.html',
     'sim/cloud-tco.html',
     'sim/security-governance.html',

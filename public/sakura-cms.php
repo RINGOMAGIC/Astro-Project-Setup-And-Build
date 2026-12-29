@@ -886,9 +886,9 @@ function cms_render_base_layout($params)
         . cms_escape_html($cssHref)
         . '">'
         . $headExtra
-        . '</head> <body> <header class="site-header"> <div class="container header-inner"> <a href="/" class="site-logo">ASKD AI Report</a> <nav class="site-nav"> <a href="/category/dx-practice">現場DX実践記</a> <a href="/category/tech-infra">テクニカル・AI基盤</a> <a href="/category/business-governance">経営・ガバナンス</a> <a href="/sim">試算・検証ラボ</a> <a href="/profile">運営者情報</a> </nav> </div> </header> <main class="container main-content"> '
+        . '</head> <body> <header class="site-header"> <div class="container header-inner"> <a href="/" class="site-logo">ASKD AI Report</a> <nav class="site-nav"> <a href="/category/dx-practice">現場DX実践記</a> <a href="/category/tech-infra">テクニカル・AI基盤</a> <a href="/category/business-governance">経営・ガバナンス</a> <a href="/sim/">試算・検証ラボ</a> <a href="/profile">運営者情報</a> </nav> </div> </header> <main class="container main-content"> '
         . $mainHtml
-        . ' </main> <footer class="site-footer"> <div class="container footer-inner"> <div class="footer-brand"> <strong>ASKD AI Report</strong> <p>現場・経営・未来を結ぶ、持続可能なIT実装の記録</p> </div> <div class="footer-links"> <a href="/sim">試算・検証ラボ</a> <a href="/profile">運営者プロフィール</a> <a href="/profile#books">著書一覧</a> <a href="https://note.com/ringomagic/" target="_blank" rel="noopener">note</a> <a href="/privacy">プライバシーポリシー</a> <a href="/contact">お問い合わせ</a> </div> <p class="copyright">&copy; '
+        . ' </main> <footer class="site-footer"> <div class="container footer-inner"> <div class="footer-brand"> <strong>ASKD AI Report</strong> <p>現場・経営・未来を結ぶ、持続可能なIT実装の記録</p> </div> <div class="footer-links"> <a href="/sim/">試算・検証ラボ</a> <a href="/profile">運営者プロフィール</a> <a href="/profile#books">著書一覧</a> <a href="https://note.com/ringomagic/" target="_blank" rel="noopener">note</a> <a href="/privacy">プライバシーポリシー</a> <a href="/contact">お問い合わせ</a> </div> <p class="copyright">&copy; '
         . $year
         . ' ASKD AI Report. All rights reserved.</p> </div> </footer> </body></html>';
 }
@@ -933,7 +933,7 @@ function cms_render_simulation_cta_card($category)
         . '<p class="sim-cta-desc">' . cms_escape_html($item['simulatorDesc']) . '</p>'
         . '<div class="sim-cta-actions">'
         . '<a href="' . cms_escape_html($item['simulatorUrl']) . '" class="btn-primary sim-cta-btn">このテーマの試算シミュレーターを開く &rarr;</a>'
-        . '<a href="/sim" class="sim-cta-sublink">全シミュレーター・実務ひな形一覧（試算・検証ラボ）を見る</a>'
+        . '<a href="/sim/" class="sim-cta-sublink">全シミュレーター・実務ひな形一覧（試算・検証ラボ）を見る</a>'
         . '</div></div></aside>';
 }
 
@@ -1085,7 +1085,7 @@ function cms_render_top_page($publishedPosts)
 
     $mainHtml = '<section class="hero-section"> <span class="hero-eyebrow">実践型エンタープライズ・中小企業DXメディア</span> <h1>現場・経営・未来を結ぶ、持続可能なIT実装の記録</h1> <p>'
         . '約40年にわたる大規模ITインフラ構築・交通IC決済システム運用・企業役員（CIO）としての経営実務経験をもとに、中小企業の現場DX、生成AI・自律型AI基盤、そして破綻しないシステム運用とガバナンス設計を検証・発信します。'
-        . '</p> </section> <section aria-labelledby="heading-tools"> <h2 id="heading-tools" class="section-heading">注目コンテンツ・実務リソース</h2> <div class="tools-grid"> <a href="/sim" class="tool-card"> <div> <span class="tool-card-badge">インタラクティブ試算・検証ラボ</span> <h3>ITコスト・投資回収・AI基盤シミュレーター集</h3> <p>クラウド課金と自社基盤の5年総コスト（TCO）比較、セキュリティ優先度診断、業務改善ROI試算など、現場と経営の意思決定を支える試算ツールを公開しています。</p> </div> <span class="tool-card-link">試算・検証ラボを開く &rarr;</span> </a> <a href="/sim#templates-section" class="tool-card"> <div> <span class="tool-card-badge">実務規程・導入テンプレート</span> <h3>社内AI利用規程・セキュリティ点検ひな形集</h3> <p>中小企業のひとり情シスや管理部門がそのまま自社用に編集して使える、生成AI利用規程・セキュリティ点検表・稟議試算シート等の実務文書パッケージです。</p> </div> <span class="tool-card-link">実務リソース一覧を見る &rarr;</span> </a> <a href="/profile" class="tool-card"> <div> <span class="tool-card-badge">E-E-A-T / 運営者情報</span> <h3>技術の現場と経営を歩き続けて — 約40年の実務</h3> <p>大規模基幹システム・地域交通系IC決済から企業のIT戦略・セキュリティ統括・AI実装まで携わってきた運営者「ギークおじ」の経歴と運営方針。</p> </div> <span class="tool-card-link">運営者プロフィールを見る &rarr;</span> </a> </div> </section> <section aria-labelledby="heading-categories"> <h2 id="heading-categories" class="section-heading">カテゴリーから探す</h2> <div class="category-nav-grid"> <a href="/category/dx-practice" class="category-nav-card"> <strong>現場DX実践記</strong> <span>業務プロセス改善・SaaS導入・現場定着の実践知</span> </a> <a href="/category/tech-infra" class="category-nav-card"> <strong>テクニカル・AI基盤</strong> <span>生成AI検証・クラウド基盤・自律型AI決済アーキテクチャ</span> </a> <a href="/category/business-governance" class="category-nav-card"> <strong>経営・ガバナンス</strong> <span>IT投資判断・セキュリティ・BCP・経営ガバナンス</span> </a> </div> </section> <section aria-labelledby="heading-latest"> <h2 id="heading-latest" class="section-heading">最新記事一覧</h2> <div class="post-list"> '
+        . '</p> </section> <section aria-labelledby="heading-tools"> <h2 id="heading-tools" class="section-heading">注目コンテンツ・実務リソース</h2> <div class="tools-grid"> <a href="/sim/" class="tool-card"> <div> <span class="tool-card-badge">インタラクティブ試算・検証ラボ</span> <h3>ITコスト・投資回収・AI基盤シミュレーター集</h3> <p>クラウド課金と自社基盤の5年総コスト（TCO）比較、セキュリティ優先度診断、業務改善ROI試算など、現場と経営の意思決定を支える試算ツールを公開しています。</p> </div> <span class="tool-card-link">試算・検証ラボを開く &rarr;</span> </a> <a href="/sim/#templates-section" class="tool-card"> <div> <span class="tool-card-badge">実務規程・導入テンプレート</span> <h3>社内AI利用規程・セキュリティ点検ひな形集</h3> <p>中小企業のひとり情シスや管理部門がそのまま自社用に編集して使える、生成AI利用規程・セキュリティ点検表・稟議試算シート等の実務文書パッケージです。</p> </div> <span class="tool-card-link">実務リソース一覧を見る &rarr;</span> </a> <a href="/profile" class="tool-card"> <div> <span class="tool-card-badge">E-E-A-T / 運営者情報</span> <h3>技術の現場と経営を歩き続けて — 約40年の実務</h3> <p>大規模基幹システム・地域交通系IC決済から企業のIT戦略・セキュリティ統括・AI実装まで携わってきた運営者「ギークおじ」の経歴と運営方針。</p> </div> <span class="tool-card-link">運営者プロフィールを見る &rarr;</span> </a> </div> </section> <section aria-labelledby="heading-categories"> <h2 id="heading-categories" class="section-heading">カテゴリーから探す</h2> <div class="category-nav-grid"> <a href="/category/dx-practice" class="category-nav-card"> <strong>現場DX実践記</strong> <span>業務プロセス改善・SaaS導入・現場定着の実践知</span> </a> <a href="/category/tech-infra" class="category-nav-card"> <strong>テクニカル・AI基盤</strong> <span>生成AI検証・クラウド基盤・自律型AI決済アーキテクチャ</span> </a> <a href="/category/business-governance" class="category-nav-card"> <strong>経営・ガバナンス</strong> <span>IT投資判断・セキュリティ・BCP・経営ガバナンス</span> </a> </div> </section> <section aria-labelledby="heading-latest"> <h2 id="heading-latest" class="section-heading">最新記事一覧</h2> <div class="post-list"> '
         . implode('', $cards)
         . ' </div> </section>';
 
@@ -1246,7 +1246,7 @@ function cms_rebuild_all_static_files()
     $urls[] = CMS_SITE_URL . '/contact';
     $urls[] = CMS_SITE_URL . '/privacy';
     $urls[] = CMS_SITE_URL . '/profile';
-    $urls[] = CMS_SITE_URL . '/sim';
+    $urls[] = CMS_SITE_URL . '/sim/';
     $urls[] = CMS_SITE_URL . '/sim/ai-payment';
     $urls[] = CMS_SITE_URL . '/sim/backoffice-roi';
     $urls[] = CMS_SITE_URL . '/sim/cloud-tco';

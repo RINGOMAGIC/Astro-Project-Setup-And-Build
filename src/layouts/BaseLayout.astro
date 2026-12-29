@@ -15,7 +15,9 @@ const {
   noindex = false,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
+const rawPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '');
+const normalizedPath = rawPath === '/sim' ? '/sim/' : rawPath || '/';
+const canonicalURL = new URL(normalizedPath, Astro.site);
 const pageTitle = title === 'ASKD AI Report' ? `${title}｜自律決済と次世代ITインフラの未来` : `${title} | ASKD AI Report`;
 ---
 
@@ -73,7 +75,7 @@ const pageTitle = title === 'ASKD AI Report' ? `${title}｜自律決済と次世
           <a href="/category/dx-practice">現場DX実践記</a>
           <a href="/category/tech-infra">テクニカル・AI基盤</a>
           <a href="/category/business-governance">経営・ガバナンス</a>
-          <a href="/sim">試算・検証ラボ</a>
+          <a href="/sim/">試算・検証ラボ</a>
           <a href="/profile">運営者情報</a>
         </nav>
       </div>
@@ -90,7 +92,7 @@ const pageTitle = title === 'ASKD AI Report' ? `${title}｜自律決済と次世
           <p>現場・経営・未来を結ぶ、持続可能なIT実装の記録</p>
         </div>
         <div class="footer-links">
-          <a href="/sim">試算・検証ラボ</a>
+          <a href="/sim/">試算・検証ラボ</a>
           <a href="/profile">運営者プロフィール</a>
           <a href="/profile#books">著書一覧</a>
           <a href="https://note.com/ringomagic/" target="_blank" rel="noopener">note</a>
